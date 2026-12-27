@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<!-- VoltDeck. Copyright (C) 2026 Mario Torres (sOulraziel). GPL-3.0, ver LICENSE y EXCEPCION.txt -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eef3f8">
+<title>VoltDeck</title>
+<style>
+:root{color-scheme:light;--plano:#eef3f8;--sup:#fff;--tinta:#14202e;--tinta2:#56657a;--malla:#e4eaf1;--suave:#f1f5f9;--suave2:#e1e9f2;--azul:#dceafb;--azul2:#1f6fca;--borde:#cbd6e2;--rojo:#c02a2b;--v:#1c68c4;--a:#b84a0c;--w:#08785f;--rosa:#b8267f;
+--num:Bahnschrift,"DIN Alternate","Roboto Condensed",system-ui,sans-serif;--sombra:0 1px 2px #1c355310,0 14px 32px -16px #1c355338}
+.oscuro{color-scheme:dark;--plano:#0d141d;--sup:#17212e;--tinta:#eaf1f8;--tinta2:#9badc0;--malla:#2a3848;--suave:#223040;--suave2:#2d3e52;--azul:#1d3a5c;--azul2:#8cc0fa;--borde:#33455a;--rojo:#ff8a85;--v:#6db1fa;--a:#ff9a57;--w:#3ecfa3;--rosa:#ff8fcf;--sombra:0 1px 2px #0006,0 14px 32px -16px #000a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:14px 20px 12px;background:var(--plano);color:var(--tinta);font:15px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible,canvas:focus-visible{outline:2px solid #257de0;outline-offset:2px}
+header{display:flex;gap:10px;align-items:center;flex:none}
+.pywebview-drag-region{display:flex;gap:12px;align-items:center;flex:1;min-width:0}
+.logo{width:36px;height:36px;flex:none;border-radius:11px;background:#257de0;display:grid;place-items:center;box-shadow:0 8px 16px -8px #257de0}
+h1{font-size:18px;line-height:1.2;margin:0;font-weight:650}h2{font-size:15px;margin:0;font-weight:600}
+.sec,#info{color:var(--tinta2);font-size:13px}
+body:not(.app) #abrirajustes{display:none}:is(#tema,#abrirajustes){width:36px;height:36px;border-radius:50%;background:var(--sup);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--tinta2)}:is(#tema,#abrirajustes):hover{color:var(--tinta)}
+#estado,#volver{display:flex;align-items:center;gap:9px;background:var(--sup);border-radius:99px;padding:8px 16px 8px 12px;font-weight:600;font-size:14px;box-shadow:var(--sombra)}
+#volver{background:#1f6fca;color:#fff;padding:8px 18px 8px 14px}#volver:hover{background:#195fae}
+#estado i{width:10px;height:10px;border-radius:50%;background:#8b99aa;position:relative;flex:none}
+#estado .bien{background:#0aac23}#estado .aviso{background:#fbb315}#estado .mal{background:#dc3c3d}
+#estado .bien::after,#estado .aviso::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:onda 2s ease-out infinite}
+@keyframes onda{from{opacity:.5}to{transform:scale(2.8);opacity:0}}
+#marco{display:flex;margin-right:-8px}#marco button{width:40px;height:34px;border-radius:9px;font-size:17px;line-height:1;color:var(--tinta2)}#marco button:hover{background:var(--suave2);color:var(--tinta)}#marco #cerrar:hover{background:#dc3c3d;color:#fff}
+main{flex:1;min-height:0;display:grid;gap:14px;grid-template:repeat(3,minmax(0,1fr))/minmax(0,1.7fr) minmax(0,1fr)}
+.t{background:var(--sup);border-radius:18px;padding:12px 16px;box-shadow:var(--sombra);min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;transition:opacity .3s,transform .2s,box-shadow .2s}
+.t:not(.grande):hover{transform:translateY(-2px);box-shadow:0 2px 4px #1c355314,0 20px 36px -16px #1c355355}
+.t:not(.grande){grid-column:2}.grande{grid-column:1;grid-row:1/4;order:-1;cursor:default;animation:entra .28s ease-out;padding:20px 24px 16px}
+#cortes{grid-column:1/3;grid-row:1/4;animation:entra .28s ease-out}@keyframes entra{from{opacity:0;transform:scale(.97)}}
+.viejo .t{opacity:.5}
+.cab{display:flex;align-items:center;gap:9px;flex:none}
+.uso{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--tinta2);border-radius:99px;padding:3px 10px;background:var(--suave)}
+.modo,.carga{cursor:help}.carga{font:600 13px var(--num);color:var(--rosa);white-space:nowrap}.grande .carga{font-size:16px}.mini .carga{font-size:10.5px}.t:not(.grande) .carga:not([hidden])+.uso{display:none}.t:not(.grande) .carga:not([hidden])~.abrir{margin-left:auto}.carga:not([hidden])~#mini{margin-left:auto}
+.modo{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--azul2);border-radius:6px;padding:2px 7px;box-shadow:inset 0 0 0 1.5px;flex:0 1 auto}.grande .modo{font-size:14px;padding:3px 9px}.mini .modo{font-size:10.5px;padding:1px 4px}
+.activo .uso{color:var(--tinta);background:var(--azul);font-weight:600}
+.abrir{width:26px;height:26px;border-radius:8px;color:var(--tinta2);font-size:15px;line-height:1}.t:hover .abrir{background:var(--suave);color:var(--tinta)}.abrir{display:none}.app .abrir{display:block}
+.vals{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;margin-top:2px;flex:none;font-family:var(--num);font-variant-numeric:tabular-nums}
+.vals>*{cursor:inherit;color:var(--d);transition:opacity .2s}.vals>.apagado{opacity:.38}.vals small{opacity:.75;font-size:.5em;margin-left:.18em}.vals b{font-size:clamp(24px,4.4vh,34px);font-weight:600;line-height:1.15}.vals span{font-size:clamp(17px,2.8vh,21px)}
+.grande h2{font-size:18px}.grande .vals{gap:0 34px;margin-top:6px}.grande .vals b{font-size:clamp(44px,min(8.4vw,14vh),108px);line-height:1;letter-spacing:-.02em}.grande .vals span{font-size:clamp(24px,min(3.2vw,5.4vh),42px)}.grande .vals small{font-size:.42em}
+.flujo{display:none;height:6px;flex:none;border-radius:6px;background:var(--malla);overflow:hidden;margin:12px 0 2px}.grande .flujo{display:block}
+.flujo i{display:block;height:100%;width:calc(100% + 48px);opacity:0;transition:opacity .4s;background:repeating-linear-gradient(90deg,#0a9d7c 0 26px,transparent 26px 48px);animation:corre var(--dur,2s) linear infinite}
+.activo .flujo i{opacity:1}@keyframes corre{from{transform:translateX(-48px)}to{transform:none}}
+.graf{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px}
+.chips{display:none;gap:6px;flex-wrap:wrap;margin:6px 0 8px;flex:none}.grande .chips{display:flex}.chips button{display:flex;align-items:center;gap:6px;border-radius:99px;padding:5px 10px;background:var(--suave);font-size:13px;font-weight:600;white-space:nowrap;color:var(--d,var(--tinta))}.chips button:hover{background:var(--suave2)}
+.chips .zoom{margin-left:auto;background:#1f6fca;color:#fff}.chips .zoom:hover{background:#195fae}.chips [aria-pressed=true]{box-shadow:inset 0 0 0 2px;background:var(--sup)}
+.tot{display:none;grid-template-columns:repeat(3,1fr) auto;gap:10px;flex:none;margin-top:10px}.grande .tot{display:grid}
+.tot>div{border-radius:12px;padding:7px 12px 8px;background:color-mix(in srgb,var(--d,var(--tinta2)) 9%,var(--sup));min-width:0}.tot h3{margin:0 0 2px;font-size:12px;font-weight:600;color:var(--d,var(--tinta2))}
+.tot p{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--tinta2);white-space:nowrap}.tot b{color:var(--tinta);font:600 16px/1.3 var(--num);font-variant-numeric:tabular-nums}.tot button{display:block;width:100%;margin-top:2px;border-radius:99px;padding:1px 12px;font-size:12px;font-weight:600;background:var(--suave2);color:var(--tinta)}.tot button:hover{background:var(--azul)}.corto{display:none}
+.g{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}.grande canvas{touch-action:none}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--tinta);color:var(--sup);border-radius:8px;padding:4px 10px;font-size:12px;white-space:nowrap}.tip b{margin-right:10px}.tip b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--d);margin-right:5px}.tip span{opacity:.75}
+#cortes{background:var(--sup);border-radius:18px;padding:20px 24px;box-shadow:var(--sombra);overflow:hidden}#cortes h2{font-size:18px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:8px}th{text-align:left;color:var(--tinta2);font-weight:400}td,th{padding:6px 12px 6px 0;border-bottom:1px solid var(--malla)}
+footer{display:flex;gap:4px 20px;align-items:center;justify-content:space-between;flex:none;font-size:13px;color:var(--tinta2)}
+#vercortes{color:var(--tinta);font-weight:600;background:var(--sup);border-radius:99px;padding:5px 14px;box-shadow:var(--sombra);white-space:nowrap}
+#esquina{position:fixed;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#a9b8c9 55% 62%,transparent 62% 75%,#a9b8c9 75% 82%,transparent 82%)}
+@media(max-width:950px){.t:not(.grande) .modo:not([hidden])~.uso{display:none}.t:not(.grande) .cab{gap:6px}.t:not(.grande) h2{white-space:nowrap}.t:not(.grande) .modo{font-size:11px;padding:2px 5px}.t:not(.grande) .carga{font-size:12px}.t:not(.grande) .modo:not([hidden])~.abrir{margin-left:auto}}
+@media(max-height:640px){.t:not(.grande) .graf{display:none}.t:not(.grande){justify-content:center}}
+@media(max-height:560px){.grande .tot{display:none}}
+@media(max-height:480px){body{gap:8px;padding:8px 14px}.grande{padding:10px 16px}.t:not(.grande){padding:6px 14px}.grande .vals{margin-top:0}.flujo{margin-top:6px}}
+@media(max-width:600px){body{padding:12px;gap:10px}header{flex-wrap:wrap}
+main{grid-template:minmax(0,1fr) repeat(3,auto)/minmax(0,1fr)}.t.t{grid-column:1;grid-row:auto}#cortes{grid-column:1;grid-row:1/5}
+.t:not(.grande){padding:11px 14px;flex-direction:row;align-items:center}.t:not(.grande) .cab{flex:1}.t:not(.grande) .vals{gap:0 10px;margin:0;flex-wrap:nowrap}.t:not(.grande) .vals b{font-size:21px}.t:not(.grande) .vals span{font-size:15px}.t:not(.grande) :is(.graf,.uso,.abrir,.carga){display:none}.chips{gap:6px}.chips button{padding:4px 10px;font-size:12px}.grande{padding:14px 16px}.tot{grid-template-columns:repeat(3,1fr);gap:6px}.tot>div{padding:4px 8px}.tot h3{margin:0}.tot p{gap:4px}.tot b{font-size:13px}.largo{display:none}.corto{display:inline}.tot>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.tot button{width:auto;margin:0 0 0 auto}.grande .vals b{font-size:clamp(44px,min(15vw,11vh),76px)}.grande .vals{gap:0 18px}
+footer{flex-wrap:wrap;font-size:12px}.grande h2{white-space:nowrap}.grande .carga:not([hidden])+.uso{display:none}}
+/* Ventana pequena de un canal, para ponerla junto a otro programa */
+.mini body{display:block;padding:0}.mini :is(header,footer,.flujo,.abrir,.chips,.tot),.mini.app #marco{display:none!important}
+.mini main{display:block;height:100%}.mini .t{height:100%;align-items:stretch;gap:0;border-radius:0;padding:7px 12px 8px;cursor:move;animation:none;box-shadow:inset 0 0 0 1px var(--borde)}
+.mini .cab{gap:5px}.mini .cab h2{flex:none}.mini .viejo .cab h2{flex:0 1 auto}.mini .cab #mini{gap:0}.mini .cab #mini button{width:24px}.mini .cab h2{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .uso{display:none}.mini .viejo .uso{display:block;margin:0;padding:0;background:none;color:var(--rojo);font-weight:600;overflow:hidden;text-overflow:ellipsis}.mini .viejo .t{opacity:1}.mini .viejo .vals{opacity:.35}
+#mini{display:flex;gap:2px;margin:0 -6px 0 auto}#mini button{width:26px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--tinta2)}#mini button:hover{background:var(--suave2)}#mini [aria-pressed=true]{background:var(--azul);color:var(--azul2)}#mini button:last-child:hover{background:#dc3c3d;color:#fff}
+.mini .vals{flex:1;align-content:center;align-items:baseline;flex-wrap:nowrap;justify-content:space-between;gap:0 6px;margin:0;}.mini .vals :is(b,span:nth-child(2)){font-size:min(calc(10.5vw - 2.9px),46vh);font-weight:600;line-height:1.15}.mini .vals span{font-size:min(calc(5.9vw - 1.6px),26vh)}.mini .vals small{font-size:.45em}
+.mini .graf{display:none;margin-top:4px}.mini.grafico .graf{display:flex}.mini.grafico .vals{flex:none}.mini.grafico .vals :is(b,span:nth-child(2)){font-size:min(calc(10.5vw - 2.9px),24vh)}.mini.grafico .vals span{font-size:min(calc(5.9vw - 1.6px),13vh)}
+/* Solo los numeros: la flecha para volver sale al pasar el mouse */
+.flecha{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--tinta2)}.flecha:hover{background:var(--suave2);color:var(--tinta)}
+#mostrar{display:none;position:fixed;z-index:2;top:3px;right:4px;background:var(--suave);opacity:0;transition:opacity .15s}
+.minimo #mostrar{display:grid}.minimo:hover #mostrar,#mostrar:focus-visible{opacity:1}@media(hover:none){#mostrar{opacity:.7}}
+.minimo :is(.cab,.graf){display:none!important}.minimo .t{padding:0}.minimo .vals.vals{flex:none;width:max-content;margin:auto;gap:0 26vh}.minimo .vals>*{text-box:trim-both cap alphabetic}.minimo .vals.vals span{font-size:50vh}.minimo .vals.vals :is(b,span:nth-child(2)){font-size:88vh}
+.minimo:not(:hover) #esquina{opacity:0}.minimo .viejo .t{box-shadow:inset 0 0 0 2px var(--rojo)}
+@media(max-width:300px){.mini .cab .carga{display:none}}@media(max-width:245px){.mini .cab .modo{display:none}}
+/* Ventana de ajustes */
+#ajustes{display:none}.ajustes #ajustes{display:flex;flex-direction:column;gap:12px}.ajustes body{padding:12px 16px 16px;box-shadow:inset 0 0 0 1px var(--borde)}.ajustes main{display:block;overflow:auto;scrollbar-width:thin}
+.ajustes :is(footer,.logo,#info,#tema,#abrirajustes,#estado,#minimizar,#maximizar,#esquina,.t){display:none!important}
+#ajustes>div{background:var(--sup);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra)}#ajustes p{margin:2px 0 0;font-size:13px;color:var(--tinta2)}#ajustes .falla{color:var(--rojo)}
+.opciones{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--suave)}.opciones button{flex:1;padding:7px 4px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap}.opciones button:hover:enabled{background:var(--suave2)}
+.opciones [aria-pressed=true],.opciones [aria-pressed=true]:hover:enabled{background:#1f6fca;color:#fff}.opciones button:disabled{opacity:.45;cursor:default}
+@media(min-width:640px){.ajustes #ajustes{display:grid;grid-template:repeat(3,auto) 1fr/1fr 1fr}#ajustes>*{grid-column:1}#ajustes>:nth-child(4){grid-area:1/2/4/3}#ajustes>p{grid-column:1/3}}
+#ajustes select{width:100%;margin-top:10px;padding:9px 10px;border:0;border-radius:12px;background:var(--suave);color:inherit;font:600 14px 'Segoe UI',system-ui,sans-serif}#ajustes option{background:var(--sup)}
+.ancho{width:100%;margin-top:12px;padding:10px;border-radius:12px;background:var(--suave);font-size:14px;font-weight:600}.ancho:hover:enabled{background:var(--suave2)}.ancho:disabled{opacity:.45;cursor:default}.ancho.fuerte{background:#1f6fca;color:#fff}.ancho.fuerte:hover:enabled{background:#1a60b0}
+/* Acerca de */
+.ajustes:not(.wifi) h1{display:none}.pest{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--suave2);width:max-content}.pest button{padding:6px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--tinta2)}.pest [aria-selected=true]{background:var(--sup);color:var(--tinta)}
+#acerca{display:none}.ajustes.acerca #ajustes{display:none}.acerca #acerca{display:grid;grid-template:auto auto 1fr/1fr 1fr;gap:12px;height:100%}#acerca>div{background:var(--sup);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra);min-height:0}#acerca p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--tinta2)}
+.ajustes #acerca .marca{display:flex;gap:12px;align-items:center}.ajustes #acerca .logo{display:grid!important}#acerca>:nth-child(3){grid-row:3}#acerca>:nth-child(4){grid-area:1/2/4/3;display:flex;flex-direction:column}#acerca dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}#acerca dt{color:var(--tinta2)}#acerca dd{margin:0;text-align:right}
+#acerca pre{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--suave);font-family:inherit;font-size:12px;line-height:1.5;white-space:pre-wrap;user-select:text}
+@media(max-width:639px){.acerca #acerca{display:flex;flex-direction:column;height:auto}#acerca pre{max-height:300px}}
+/* WiFi por USB: aviso en el panel y ventana propia */
+.velo{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--plano) 88%,transparent);backdrop-filter:blur(14px)}.velo[hidden]{display:none}.velo>div{text-align:center;max-width:620px}.velo small{display:block;max-width:440px;margin:26px auto 0;padding-top:16px;border-top:1px solid var(--borde);font-size:13px;color:var(--tinta2)}.velo b{display:block;font-size:clamp(26px,4.6vw,46px);letter-spacing:-.02em;line-height:1.15}.velo p{margin:10px 0 0;color:var(--tinta2);font-size:15px;min-height:42px}
+.onda{position:relative;width:92px;height:92px;margin:0 auto 26px;border-radius:50%;background:#1f6fca;display:grid;place-items:center}.onda::before,.onda::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #1f6fca;animation:onda 2.4s ease-out infinite}.onda::after{animation-delay:1.2s}@keyframes onda{from{transform:scale(1);opacity:.7}to{transform:scale(2);opacity:0}}
+#sindriver{max-width:440px;margin:14px auto 0;padding:14px 18px 10px;border-radius:16px;background:var(--sup);box-shadow:inset 0 0 0 1px var(--borde);font-size:14px;color:var(--tinta2)}#sindriver h2{margin:0 0 4px;font-size:16px;color:var(--tinta)}#sindriver:not([hidden])+small{margin-top:16px}
+@media(max-height:600px){.onda{width:60px;height:60px;margin-bottom:18px}.velo p{min-height:0}.velo small{margin-top:16px;padding-top:10px}}
+.velo a{display:table;margin:10px auto 0;padding:4px 8px;color:var(--v);font-weight:600;text-underline-offset:3px}
+#marco,#marco button{position:relative;z-index:30}
+#qr{padding:6px}#qr .tarjeta{max-width:380px}#qr h2{margin:0;font-size:20px}#qr p{min-height:0;font-size:14px;margin:6px 0 12px}#qr canvas{display:block;position:static;margin:auto;border-radius:12px;width:min(222px,36vh);height:min(222px,36vh);image-rendering:pixelated}#qr canvas[hidden]{display:none}#qr b{font:600 17px var(--num);letter-spacing:0;margin-top:10px;user-select:text}#qr small{margin:6px 0 0;padding:0;border:0;font-size:12px}#qr .ancho{margin:12px 0 0}
+#celular{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--tinta2);background:var(--sup);box-shadow:var(--sombra)}#celular[hidden]{display:none}#celular:hover{color:var(--tinta)}
+#qr .tarjeta{background:var(--sup);border-radius:20px;padding:20px 24px;box-shadow:0 18px 60px rgb(10 25 45/.35),inset 0 0 0 1px var(--borde)}
+#avisousb .tarjeta{max-width:440px;text-align:left;background:var(--sup);border-radius:20px;padding:22px 24px;box-shadow:0 18px 60px rgb(10 25 45/.35),inset 0 0 0 1px var(--borde)}#avisousb h2{margin:0;font-size:20px}#avisousb p{min-height:0;font-size:14px}#avisousb .fila{display:flex;gap:10px;margin-top:18px}#avisousb .ancho{margin:0}#avisousb label{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--tinta2);cursor:pointer}#avisousb label *{accent-color:#1f6fca}
+#wifi{display:none}.ajustes.wifi #ajustes{display:none}.wifi #wifi{display:flex;flex-direction:column;gap:12px;height:100%}#wifi>div{background:var(--sup);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra)}#wifi p{margin:2px 0 0;font-size:13px;color:var(--tinta2)}#wifi p.falla{color:var(--rojo)}#wifi p.bien{color:var(--tinta);font-weight:600}#wifi p:empty{display:none}
+.radio{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;font-weight:600}.radio button{width:46px;height:26px;border-radius:13px;background:var(--suave2);position:relative}.radio button::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:left .15s}.radio [aria-checked=true]{background:#1f6fca}.radio [aria-checked=true]::after{left:23px}.radio button:disabled{opacity:.45;cursor:default}
+#redes{flex:1;min-height:0;display:flex;flex-direction:column}#redes>div{overflow:auto;margin:8px -8px 0;scrollbar-width:thin}#redes>div button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 8px;border-radius:10px;font-size:14px;font-weight:600;text-align:left}#redes>div button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#redes>div button span+span{color:var(--tinta2);font-weight:400;white-space:nowrap}#redes>div button:hover:enabled{background:var(--suave)}#redes>div button:disabled{opacity:.45;cursor:default}
+#clave{position:relative;margin-top:10px}#clave[hidden]{display:none}#clave input{box-sizing:border-box;width:100%;padding:10px 74px 10px 12px;border:0;border-radius:12px;background:var(--suave);color:inherit;font:600 14px 'Segoe UI',system-ui,sans-serif}#clave input:focus-visible{outline:2px solid #1f6fca}#clave button{position:absolute;right:6px;top:5px;padding:6px 8px;font-size:13px;color:var(--tinta2)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:8px 0 0;font-size:14px}dt{color:var(--tinta2)}dd{margin:0;text-align:right;overflow-wrap:anywhere;user-select:text}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><button id="volver" hidden>‹ Volver al panel</button><div class="pywebview-drag-region"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 2 5 13.5h6L9.500 22 19 10h-6.500z"/></svg></div>
+<div class="txt"><h1>VoltDeck</h1><div id="info">Tu fuente, en la PC y el celular</div></div></div><button id="tema"></button><div id="estado" role="status"><i></i><span>Abriendo</span></div>
+<button id="abrirajustes" aria-label="Ajustes" title="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500l1.900 1.500-2 3.400-2.300-.9a7.500 7.500 0 0 1-2.500 1.500L14.100 21.500h-4l-.4-2.500a7.500 7.500 0 0 1-2.500-1.500l-2.300.9-2-3.400 1.900-1.500a7.600 7.600 0 0 1 0-3L2.900 9l2-3.400 2.300.9a7.500 7.500 0 0 1 2.500-1.500l.4-2.500h4l.4 2.500a7.500 7.500 0 0 1 2.500 1.500l2.300-.9 2 3.400-1.900 1.500a7.600 7.600 0 0 1 0 3z"/></svg></button><div id="marco" hidden><button id="minimizar" aria-label="Minimizar" title="Minimizar">–</button><button id="maximizar" aria-label="Maximizar o restaurar" title="Maximizar o restaurar">□</button><button id="cerrar" aria-label="Cerrar" title="Cerrar">×</button></div></header>
+<main><section id="cortes" hidden><h2>Cortes de conexión</h2><div id="lista" class="sec">Sin cortes desde que se abrió el programa.</div></section><section id="ajustes"></section><section id="acerca"></section><section id="wifi"></section></main>
+<div id="buscando" class="velo pywebview-drag-region" role="status" hidden><div><div class="onda"><svg width="42" height="42" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 2 5 13.5h6L9.500 22 19 10h-6.500z"/></svg></div><b>Buscando dispositivo</b><p>Por WiFi y por USB</p><div id="sindriver" hidden><h2>Falta el driver USB</h2>Hay una fuente conectada por USB, pero Windows no tiene su driver. Con internet suele instalarlo solo en un par de minutos. Si no, instálalo tú.<a id="driver" href="https://ftdichip.com/drivers/vcp-drivers/" target="_blank" rel="noopener noreferrer">Descargar el driver oficial de FTDI</a></div><small>Para usar esta aplicación, la fuente debe tener el firmware 2.20. Se actualiza con el software de la marca.<a id="marca" href="https://www.aixuntech.com/download/" target="_blank" rel="noopener noreferrer">Descargar el software de la marca</a></small></div></div>
+<div id="qr" class="velo" role="dialog" aria-modal="true" aria-labelledby="tituloqr" hidden><div class="tarjeta"><h2 id="tituloqr">Abrir en el celular</h2><p>Escanea el código con la cámara. El celular debe estar en el mismo WiFi que esta PC, y esta aplicación debe seguir abierta.</p><canvas role="img" aria-label="Código QR con la dirección del panel"></canvas><b id="direccion"></b><small>Si no abre, revisa que el Firewall de Windows permita esta aplicación en redes privadas.</small><button class="ancho" id="cerrarqr">Cerrar</button></div></div>
+<div id="avisousb" class="velo" role="dialog" aria-modal="true" aria-labelledby="tituloaviso" hidden><div class="tarjeta"><h2 id="tituloaviso">Configurar WiFi</h2><p>La fuente está conectada por USB y ya está funcionando. Si la pones en tu WiFi, podrás usarla sin cable y verla en el celular.</p><div class="fila"><button class="ancho fuerte" id="irwifi">Conectar</button><button class="ancho" id="seguirusb">Conexión USB</button></div><label id="nomas">No volver a mostrar</label></div></div>
+<footer><button id="vercortes">Sin cortes</button><span id="ajuste"></span><button id="celular" aria-label="Abrir en el celular" title="Abrir en el celular: haz clic y escanea el QR con la cámara. El celular debe estar en el mismo WiFi que esta PC, y esta aplicación debe seguir abierta." hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg></button></footer><div id="esquina" hidden></div>
+<script>
+const $=s=>document.querySelector(s),VENTANA=120,DATOS=[['Voltaje','V',1,3,'v'],['Corriente','A',.05,3,'a'],['Potencia','W',.1,2,'w']];  // nombre, unidad, escala minima, decimales, variable de color
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MINI=+(/^#mini-([1-4])(-va)?$/.exec(location.hash)?.[1]||0);let api=null;  // MINI: canal 1 a 4 en su ventana pequena
+const AJUSTES=location.hash==='#ajustes',WIFI=location.hash==='#wifi',CHICA=MINI||AJUSTES||WIFI;   // CHICA: no es la ventana principal
+if(CHICA)document.documentElement.classList.add(MINI?'mini':'ajustes',...(WIFI?['wifi']:[]));
+let sinW=MINI?location.hash.endsWith('-va'):localStorage.sinW!=='0';
+const zooms=[0,1,2,3].map(()=>({ancho:VENTANA,fin:null,foto:null,alto:null}));  // fin: borde derecho si esta detenida
+// Colores de la grafica en cada tema; los de las lineas se distinguen tambien con daltonismo.
+const CLARO={v:'#257de0',a:'#e0631b',w:'#0a9d7c',malla:'#e4eaf1',fina:'#edf1f6',eje:'#bcc8d6',cruz:'#8fa0b3',sup:'#fff',ejes:['#1c68c4','#b84a0c','#08785f'],texto:'#56657a'};
+const OSCURO={v:'#4a98f0',a:'#e8762f',w:'#1fae86',malla:'#2a3848',fina:'#223040',eje:'#475b72',cruz:'#7f93a8',sup:'#17212e',ejes:['#6db1fa','#ff9a57','#3ecfa3'],texto:'#9badc0'};
+let T=CLARO;
+function tema(oscuro){T=oscuro?OSCURO:CLARO;document.documentElement.classList.toggle('oscuro',oscuro);$('meta[name=theme-color]').content=oscuro?'#0d141d':'#eef3f8';
+  const b=$('#tema');b.textContent=oscuro?'☀':'☾';b.title=b.ariaLabel=oscuro?'Cambiar a tema claro':'Cambiar a tema oscuro'}
+// Las ventanas pequenas siguen el tema de la principal, que lo avisa al programa.
+const avisarTema=()=>{if(api&&!CHICA)fetch('/tema/'+(T===OSCURO?'oscuro':'claro'),{method:'POST'})};
+tema(!CHICA&&localStorage.tema==='oscuro');
+$('#tema').onclick=()=>{tema(T===CLARO);localStorage.tema=T===OSCURO?'oscuro':'claro';avisarTema()};
+// La salida grande sigue la pantalla abierta en la fuente; si se elige otra aqui, manda esa
+// hasta que la fuente cambie de pantalla. En un menu o un aviso no cambia nada.
+let pantalla=null,elegida=false,usb=0;
+function seguir(p){if(MINI||!p)return;if(p!==pantalla){pantalla=p;elegida=false}
+  if(p==='usb'){const usan=[0,1].filter(c=>ultimas?.[2+2*c]>.004);if(usan.length===1)usb=usan[0]}
+  const c={dc:3,bateria:2,usb}[p];if(!elegida&&c!==grande){grande=c;ver()}}
+let grande=3;const solo=[null,null,null,null];  // canal en grande y dato aislado de cada canal
+let hist=[],gr=[],llego=0,vivo=false,horaFuente=0;  // hist: [hora, V1, I1, ... V4, I4]
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const poner=(e,x)=>{if(e.textContent!==x)e.textContent=x};
+const num=(v,d)=>v.toFixed(d).replace(/^-(0\.?0*)$/,'$1'),reloj=(t,d)=>{const n=Math.round(t*100)/100;return new Date(n*1000).toLocaleTimeString('es')+(d?(n%1).toFixed(d).slice(1):'')};
+// Solo numeros: su tamano sale del alto, y el ancho es el que ocupan. Crece si hace falta, sin encoger en cada lectura.
+let razon=0;function ajustar(alto){const v=$('.t:not([hidden]) .vals'),r=v.offsetWidth/innerHeight+.5;if(alto||r>razon+.02){razon=Math.max(razon,r);alto=Math.max(26,alto||innerHeight);api?.medir(Math.ceil(alto*razon),Math.round(alto))}}
+const botones=el('div');botones.id='mini';
+function boton(titulo,dibujo,f){const b=el('button');b.title=b.ariaLabel=titulo;b.innerHTML=dibujo;b.onclick=()=>f(b);botones.append(b);return b}
+if(MINI){const icono=d=>'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+  const marcar=(b,x)=>{b.ariaPressed=x;return x};
+  marcar(boton('Mostrar u ocultar el gráfico',icono('M2 13h12M2.500 10l3.500-4 3 2.500L13.500 3'),b=>{const x=marcar(b,b.ariaPressed!=='true');document.documentElement.classList.toggle('grafico',x);api?.medir(innerWidth,Math.max(72,innerHeight+(x?110:-110)))}),false);
+  marcar(boton('Siempre visible',icono('M5.500 2h5M6.500 2v4.500L4 9.500h8L9.500 6.500V2M8 9.500V14'),b=>api?.fijar(marcar(b,b.ariaPressed!=='true'))),true);
+  // Oculta el nombre, los botones y la grafica, y encoge la ventana hasta los numeros.
+  let alto=0,ancho=0;const flecha=(titulo,d,f)=>{const b=el('button','flecha');b.title=b.ariaLabel=titulo;b.innerHTML=icono(d);b.onclick=e=>{e.stopPropagation();f()};return b};
+  const mostrar=flecha('Mostrar todo','M4 6l4 4 4-4',()=>{document.documentElement.classList.remove('minimo');razon=0;api?.medir(ancho,alto)});mostrar.id='mostrar';document.body.append(mostrar);
+  botones.ocultar=flecha('Dejar solo los números','M4 10l4-4 4 4',()=>{alto=innerHeight;ancho=innerWidth;const letra=parseFloat(getComputedStyle($('.t:not([hidden]) .vals b')).fontSize);document.documentElement.classList.add('minimo');ajustar(letra/.88)});
+  boton('Cerrar',icono('M4 4l8 8M12 4l-8 8'),()=>api?.cerrar())}
+// Que significa cada nombre que puede dar la fuente. Los que no estan aqui salen sin explicacion.
+const PD='USB Power Delivery, el estándar de carga de USB-C',PROTOCOLOS={CV:'CV: la fuente mantiene el voltaje. Es el modo elegido en ella.',CC:'CC: la fuente limita la corriente. Es el modo elegido en ella.',
+  'PD2.0':PD+' (versión 2.0)','PD3.0':PD+' (versión 3.0)','PD FIX 5v':PD+', con 5 V fijos','PD FIX':PD+', con voltaje fijo','PD FIX HV':PD+', con un voltaje fijo alto (HV)',
+  'PD PPS':PD+'. PPS: el equipo ajusta el voltaje en pasos de 0.02 V','PD AVS':PD+'. AVS: voltaje ajustable en pasos de 0.1 V','PD EPR HV':PD+'. EPR: rango extendido, pensado para 28, 36 o 48 V. HV: voltaje alto. El voltaje real es el que marca el panel',
+  'QC2.0':'Quick Charge 2.0, de Qualcomm: voltajes fijos, como 5, 9 o 12 V','QC3.0':'Quick Charge 3.0, de Qualcomm: ajusta el voltaje en pasos de 0.2 V','QC3+':'Quick Charge 3+, de Qualcomm: ajusta el voltaje en pasos de 0.02 V',
+  'PE1.0':'Pump Express 1.0, de MediaTek','PE1.1':'Pump Express 1.1, de MediaTek','PE2.0':'Pump Express 2.0, de MediaTek',AFC:'Adaptive Fast Charging, de Samsung',FCP:'Carga rápida FCP, de Huawei y Honor',SCP:'Carga rápida SCP, de Huawei y Honor, con más corriente que FCP',
+  'VOOC1.0':'VOOC 1.0, de OPPO: poco voltaje y mucha corriente','VOOC4.0':'VOOC 4.0, de OPPO: poco voltaje y mucha corriente','SupperVooc2.0':'SuperVOOC 2.0, de OPPO',SFCP:'Carga rápida de Spreadtrum (Unisoc)',TFCP:'Carga rápida de Infinix, TECNO e itel',UFCS:'UFCS: carga rápida común de Huawei, OPPO, vivo y Xiaomi'};
+function etiquetar(m){for(const t of document.querySelectorAll('.t')){const e=m.etiquetas[t.canal],q=m.cargas[t.canal];t.modo.hidden=!e;t.carga.hidden=!q;if(q)poner(t.carga,q);
+  if(e&&t.modo.textContent!==e){t.modo.textContent=e;t.modo.title=PROTOCOLOS[e]||'Protocolo de carga que informa la fuente'}}}
+function crear(nombres){
+  document.querySelectorAll('.t').forEach(t=>t.remove());gr=[];
+  [3,0,1,2].forEach(c=>{
+    const t=el('section','t'),cab=el('div','cab'),vals=el('div','vals'),graf=el('div','graf'),chips=el('div','chips'),g=el('div','g'),cv=el('canvas'),tip=el('div','tip');
+    const G={t,c,cv,tip,x:null,y:0,lineas:[]};gr.push(G);t.canal=c;
+    // Un clic aisla ese dato; otro clic, o "Todos", vuelve a los tres.
+    G.elegir=k=>{solo[c]=k===solo[c]?null:k;marcar()};
+    const marcar=()=>{G.etiquetas.forEach((b,k)=>{b.ariaPressed=solo[c]===k;b.hidden=k===2&&sinW});todos.ariaPressed=solo[c]==null;poner(todos,sinW?'V y A':'Todos');
+      quitar.textContent=sinW?'Mostrar W':'Quitar W';[...vals.children].forEach((n,k)=>n.classList.toggle('apagado',solo[c]!=null&&solo[c]!==k))};
+    G.marcar=marcar;
+    const ab=el('button','abrir','⤢');ab.title=ab.ariaLabel='Abrir '+nombres[c]+' en una ventana pequeña';ab.onclick=e=>{e.stopPropagation();api.abrir(c,sinW)};
+    t.uso=el('span','uso','Sin consumo');t.modo=el('span','modo');t.carga=el('span','carga');t.modo.hidden=t.carga.hidden=true;t.carga.title='Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel';cab.append(el('h2','',nombres[c]),t.modo,t.carga,t.uso,ab);
+    G.etiquetas=DATOS.map(([n,u,,,col],k)=>{const b=el('button');b.style.setProperty('--d',`var(--${col})`);b.append(n);b.onclick=()=>G.elegir(k);chips.append(b);return b});
+    const todos=el('button','','Todos');todos.onclick=()=>{solo[c]=null;marcar()};const quitar=el('button');quitar.onclick=()=>{sinW=!sinW;if(!MINI)localStorage.sinW=sinW?1:0;gr.forEach(g=>{if(sinW&&solo[g.c]===2)solo[g.c]=null;g.marcar()})};
+    G.volver=el('button','zoom');G.volver.onclick=()=>verTodo(c);G.volver.hidden=true;chips.append(todos,quitar,G.volver);
+    t.vals=DATOS.map(([n,u,,,col],k)=>{const e=el(k?'span':'b'),v=document.createTextNode('—');e.title=n;e.style.setProperty('--d',`var(--${col})`);e.append(v,el('small','',u));vals.append(e);return v});
+    const tot=el('div','tot'),cero=el('button','','Reiniciar');cero.title='Poner a cero estos datos en '+nombres[c];cero.onclick=()=>fetch('/reiniciar/'+(c+1),{method:'POST'});
+    t.tot=[];[['Voltaje','--v','Máximo Máx.','Mínimo Mín.'],['Corriente','--a','Máximo Máx.','Mínimo Mín.'],['Consumo','--w','Carga','Energía'],['Tiempo medido','','']].forEach(([n,col,...filas])=>{
+      const d=el('div');if(col)d.style.setProperty('--d',`var(${col})`);d.append(el('h3','',n));filas.forEach(f=>{const q=el('p'),b=el('b','','—'),[largo,corto='']=f.split(' ');q.append(el('span','largo',largo),el('span','corto',corto),b);t.tot.push(b);d.append(q)});tot.append(d)});
+    tot.lastChild.append(cero);
+    t.flujo=el('div','flujo');t.flujo.append(el('i'));
+    tip.hidden=true;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',nombres[c]+': voltaje, corriente y potencia en los últimos 2 minutos, cada uno en su propia escala');
+    cv.onpointermove=e=>{G.x=e.offsetX/cv.clientWidth;G.y=e.offsetY;if(!MINI&&e.buttons===1&&t.classList.contains('grande')&&Math.abs(e.screenX-ix)>4)mover(G,e.movementX);cv.style.cursor=t.classList.contains('grande')&&(solo[c]!=null||cerca(G)!=null)?'pointer':''};
+    cv.onpointerleave=cv.onblur=()=>{G.x=null};cv.onfocus=()=>{if(cv.matches(':focus-visible'))G.x??=1};
+    cv.onkeydown=e=>{const d={ArrowLeft:-.01,ArrowRight:.01}[e.key];if(d){e.preventDefault();G.x=Math.min(1,Math.max(0,(G.x??1)+d))}};
+    cv.onwheel=e=>{if(!t.classList.contains('grande'))return;e.preventDefault();acercar(G,e.offsetX,e.offsetY,(e.deltaY||e.deltaX)>0?1.25:.8,e.shiftKey)};
+    cv.ondblclick=()=>verTodo(c);
+    let ix,iy;t.onpointerdown=e=>{ix=e.screenX;iy=e.screenY;if(e.target===cv&&!MINI)cv.setPointerCapture(e.pointerId)};
+    t.onclick=e=>{if(Math.hypot(e.screenX-ix,e.screenY-iy)>4)return;   // fue un arrastre de la ventana
+      if(!MINI&&c!==grande){grande=c;elegida=true;ver();return}
+      const k=[...vals.children].findIndex(n=>n.contains(e.target));
+      if(k>=0)G.elegir(k);else if(e.target===cv){if(solo[c]!=null)G.elegir(solo[c]);else{const q=cerca(G);if(q!=null)G.elegir(q)}}};
+    for(const e of['pointermove','pointerout','wheel','click','dblclick','keydown'])t.addEventListener(e,()=>{G.toque=true});
+    g.append(cv,tip);graf.append(chips,g,tot);t.append(cab,vals,t.flujo,graf);marcar();
+    if(c===MINI-1){cab.append(botones);cab.firstChild.after(botones.ocultar);t.classList.add('pywebview-drag-region')}
+    $('main').append(t)});ver();
+}
+function totales(l){for(const t of document.querySelectorAll('.t')){const[a,b,i,j,ah,wh,s]=l[t.canal];if(a==null){t.tot.forEach(e=>poner(e,'—'));continue}
+  const dos=n=>String(Math.floor(n)).padStart(2,'0'),fino=n=>n.toFixed(n<10?3:n<1000?2:0);
+  [num(b,3)+' V',num(a,3)+' V',num(j,3)+' A',num(i,3)+' A',fino(ah)+' mAh',fino(wh)+' mWh',dos(s/3600)+':'+dos(s/60%60)+':'+dos(s%60)].forEach((x,k)=>poner(t.tot[k],x))}}
+function ver(){
+  const cor=location.hash==='#cortes';$('#volver').hidden=$('#cortes').hidden=!cor;
+  for(const t of document.querySelectorAll('.t')){t.hidden=cor||AJUSTES||(MINI&&t.canal!==MINI-1);t.classList.toggle('grande',t.canal===(MINI?MINI-1:grande))}
+}
+// Dato cuya linea pasa mas cerca del cursor, a menos de 12 px.
+function cerca(G){let k=null,m=12;for(const l of G.lineas){const d=Math.max(l.a-G.y,G.y-l.b,0);if(d<m){m=d;k=l.k}}return k}
+function escala(max,min){const m=Math.max(max*1.1,min),p=10**Math.floor(Math.log10(m));return[1,1.5,2,2.5,3,4,5,6,8,10].map(f=>f*p).find(x=>x>=m-1e-9)}
+// --- zoom: rueda = tiempo, Mayus + rueda = altura, arrastrar = moverse, doble clic = ver todo
+const ahora=()=>horaFuente+(vivo&&!quieto?Math.min(1,(Date.now()-llego)/1000):0)-.35;
+function verTodo(c){Object.assign(zooms[c],{ancho:VENTANA,fin:null,foto:null,alto:null})}
+function situar(z,fin){   // detenida en un momento, o siguiendo lo que llega si alcanza el borde derecho
+  const h=z.foto||hist,ya=ahora();if(fin>=ya-z.ancho*.01||!h.length||z.ancho>=VENTANA){z.fin=z.foto=null;return}
+  z.foto??=hist.slice();z.fin=Math.max(fin,z.foto[0][0]+z.ancho*.03)}
+function acercar(G,px,py,f,vertical){const z=zooms[G.c],m=G.marco;if(!m)return;
+  if(vertical){const a=z.alto||{topes:m.topes,a:0,b:1},q=Math.min(1,Math.max(0,(m.inf-py)/(m.inf-m.sup))),en=a.a+q*(a.b-a.a),alto=Math.max(.005,(a.b-a.a)*f);
+    if(alto>=1){z.alto=null;return}
+    const b=Math.min(1-alto,Math.max(0,en-q*alto));z.alto={topes:a.topes,a:b,b:b+alto};return}
+  const q=Math.min(1,Math.max(0,(px-m.izq)/(m.der-m.izq))),en=m.ini+q*z.ancho,siguiendo=z.fin==null&&q>.97;
+  z.ancho=Math.min(VENTANA,Math.max(.25,z.ancho*f));situar(z,siguiendo?1/0:en+(1-q)*z.ancho)}
+function mover(G,dx){const z=zooms[G.c],m=G.marco;if(m&&z.ancho<VENTANA)situar(z,(z.fin??ahora())-dx/(m.der-m.izq)*z.ancho)}
+// Primera medicion con hora >= t (estan en orden).
+function buscar(h,t){let a=0,b=h.length;while(a<b){const m=a+b>>1;h[m][0]<t?a=m+1:b=m}return a}
+function dibujar(G){
+  const cv=G.cv,r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,uno=solo[G.c],z=zooms[G.c];if(!W||H<20)return;
+  if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+  const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);
+  const h=z.foto||hist,ks=uno!=null?[uno]:sinW?[0,1]:[0,1,2],amplio=W>400&&H>90;
+  const izq=amplio?44:6,der=W-(amplio&&ks.length>1?(ks.length-1)*42+2:8),sup=amplio?22:8,inf=H-(amplio?20:6);
+  const fin=z.fin??ahora(),ini=fin-z.ancho,X=t=>izq+(t-ini)/z.ancho*(der-izq),val=(m,k)=>k<2?m[1+2*G.c+k]:m[1+2*G.c]*m[2+2*G.c];
+  const desde=Math.max(0,buscar(h,ini)-1),hasta=Math.min(h.length,buscar(h,fin)+1),grano=z.ancho/(der-izq);
+  // Cada dato usa su propia escala, para que una corriente pequena se vea junto al voltaje.
+  const series=DATOS.map(([,u,minimo,dec,col],k)=>{
+    // Por cada pixel quedan la medicion mas baja y la mas alta: un pico corto nunca se pierde.
+    let max=-1/0,min=1/0,tr=null,ant=0,casilla,lo,hi;const tramos=[],soltar=()=>{if(lo)tr.push(...(lo===hi?[lo]:lo[0]<hi[0]?[lo,hi]:[hi,lo]));lo=null};
+    for(let i=desde;i<hasta;i++){const t=h[i][0],v=val(h[i],k),b=Math.floor(t/grano);
+      if(!tr||t-ant>1){soltar();tramos.push(tr=[])}else if(b!==casilla)soltar();
+      casilla=b;ant=t;if(!lo)lo=hi=[t,v];else if(v<lo[1])lo=[t,v];else if(v>hi[1])hi=[t,v];
+      if(v>max)max=v;if(v<min)min=v}
+    soltar();
+    let tope=escala(Math.max(0,max),minimo),piso=min<-minimo/10?-escala(-min,minimo):0;const todo=[piso,tope];
+    if(z.alto){const[p,q]=z.alto.topes[k];piso=p+z.alto.a*(q-p);tope=p+z.alto.b*(q-p)}
+    return{k,u,dec,col:T[col],tramos,tope,piso,todo,Y:v=>inf-(v-piso)/(tope-piso)*(inf-sup)}});
+  G.marco={izq,der,sup,inf,ini,topes:series.map(s=>s.todo)};
+  const parado=z.fin!=null,zoom=parado||z.ancho<VENTANA||z.alto;G.volver.hidden=!zoom;if(zoom)poner(G.volver,parado?'Detenida · volver a en vivo':'Ver todo');
+  x.font='11px system-ui';x.textBaseline='middle';x.lineWidth=1;
+  const partes=inf-sup>150?5:2,lado=i=>i?der+8+(i-1)*42:izq-7;
+  for(let j=0;j<=partes;j++){const f=j/partes,y=Math.round(inf-f*(inf-sup))+.5;x.strokeStyle=j?T.malla:T.eje;x.beginPath();x.moveTo(izq,y);x.lineTo(der,y);x.stroke();
+    if(amplio)ks.forEach((k,i)=>{const s=series[k];x.textAlign=i?'left':'right';x.fillStyle=T.ejes[k];x.fillText(+(+(s.piso+f*(s.tope-s.piso)).toPrecision(z.alto?4:3)).toFixed(4),lado(i),y)})}
+  if(amplio){ks.forEach((k,i)=>{const s=series[k],a=lado(i);x.textAlign=i?'left':'right';x.fillStyle=T.ejes[k];x.font='600 13px system-ui';x.fillText(s.u,a,7)});
+    x.font='11px system-ui';x.textAlign='center';const paso=[.05,.1,.2,.5,1,2,5,10,15,30].find(p=>(der-izq)/z.ancho*p>=74)||60;
+    for(let n=Math.ceil(ini/paso);n*paso<=fin;n++){const t=n*paso,a=Math.round(X(t))+.5;x.strokeStyle=T.fina;x.beginPath();x.moveTo(a,sup);x.lineTo(a,inf);x.stroke();
+      if(a>izq+26&&a<der-20){x.fillStyle=T.texto;x.fillText(reloj(t,paso<.1?2:paso<1?1:0),a,H-7)}}}
+  x.save();x.beginPath();x.rect(izq,sup-3,der-izq+1,inf-sup+6);x.clip();x.lineJoin='round';
+  // De atras a delante y cada una mas fina: si coinciden, se ven todas.
+  for(const k of[...ks].reverse()){const s=series[k];
+    for(const p of s.tramos){x.beginPath();p.forEach(([t,v],i)=>i?x.lineTo(X(t),s.Y(v)):x.moveTo(X(t),s.Y(v)));x.strokeStyle=s.col;x.lineWidth=1.2+(ks.length>1?k*(ks.length>2?1.2:.8):0);x.stroke();
+      if(uno!=null){const gd=x.createLinearGradient(0,sup,0,inf);gd.addColorStop(0,s.col+'40');gd.addColorStop(1,s.col+'05');x.lineTo(X(p[p.length-1][0]),s.Y(0));x.lineTo(X(p[0][0]),s.Y(0));x.fillStyle=gd;x.fill()}}}
+  x.restore();
+  const punto=(m,k)=>{const s=series[k],y=s.Y(val(m,k));if(y<sup-3||y>inf+3)return;x.fillStyle=s.col;x.strokeStyle=T.sup;x.lineWidth=2;x.beginPath();x.arc(Math.min(der,X(m[0])),y,4,0,7);x.fill();x.stroke()};
+  if(vivo&&!parado&&hasta)ks.forEach(k=>punto(h[hasta-1],k));
+  G.tip.hidden=G.x==null;G.lineas=[];
+  if(G.x!=null){const t=ini+(G.x*W-izq)/(der-izq)*z.ancho;let i=buscar(h,t);if(i&&(i>=h.length||t-h[i-1][0]<h[i][0]-t))i--;const m=h[i];
+    if(!m||m[0]<ini||m[0]>fin+1){G.tip.hidden=true;return}
+    const px=Math.min(der,X(m[0]));x.strokeStyle=T.cruz;x.lineWidth=1;x.beginPath();x.moveTo(px,sup);x.lineTo(px,inf);x.stroke();ks.forEach(k=>punto(m,k));
+    G.lineas=ks.map(k=>{let a=1/0,b=-1/0;for(let j=i;j>=0&&h[i][0]-h[j][0]<=4*grano;j--){const y=series[k].Y(val(h[j],k));a=Math.min(a,y);b=Math.max(b,y)}
+      for(let j=i;j<h.length&&h[j][0]-h[i][0]<=4*grano;j++){const y=series[k].Y(val(h[j],k));a=Math.min(a,y);b=Math.max(b,y)}return{k,a,b}});
+    G.tip.replaceChildren(...ks.map(k=>{const s=series[k],b=el('b','',num(val(m,k),s.dec)+' '+s.u);b.style.setProperty('--d',s.col);return b}),el('span','',reloj(m[0],z.ancho<20?2:0)));
+    const a=G.tip.offsetWidth;G.tip.style.left=Math.max(0,Math.min(W-a,px+a+12>W?px-a-12:px+12))+'px'}
+}
+// --- "Acerca de". Aqui se cambian el nombre, la version y el autor.
+const ACERCA={nombre:'VoltDeck',lema:'Tu fuente, en la PC y el celular',version:'1.0',anio:2026,autor:'Mario Torres',github:'sOulraziel'};
+const LIBRERIAS=[['Python','PSF'],['pywebview','BSD-3-Clause'],['pySerial','BSD-3-Clause'],['Python.NET y clr_loader','MIT'],['Bottle','MIT'],['PyInstaller','GPL-2.0 con excepción'],['Microsoft Edge WebView2','BSD-3-Clause']];
+const GPL=`VoltDeck
+Copyright (C) ${ACERCA.anio} ${ACERCA.autor} (${ACERCA.github})
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation, with the additional permission in EXCEPCION.txt.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program (file LICENSE). If not, see https://www.gnu.org/licenses/.`;
+if(AJUSTES){
+  const s=$('#acerca'),marca=el('div','marca'),logo=$('.logo').cloneNode(true),yo=el('div'),fuente=el('div'),libs=el('div'),lic=el('div'),lista=el('dl');
+  yo.append(el('h2','',ACERCA.nombre),el('p','',ACERCA.lema),el('p','','Versión '+ACERCA.version+' · '+ACERCA.autor),el('p','','GitHub: '+ACERCA.github));marca.append(logo,yo);
+  fuente.append(el('h2','','Qué es VoltDeck'),el('p','','Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.'));
+  LIBRERIAS.forEach(([n,l])=>lista.append(el('dt','',n),el('dd','',l)));libs.append(el('h2','','Hecha con'),lista);
+  lic.append(el('h2','','Licencia GPL-3.0'),el('p','','Puedes usarla, cambiarla y compartirla. Si repartes una versión, entrega también su código con esta misma licencia. Sin garantía.'),el('pre','',GPL));s.append(marca,fuente,libs,lic);
+  const pest=el('div','pest');pest.setAttribute('role','tablist');[['Ajustes','#ajustes'],['Acerca de','#acerca']].forEach(([n,id],k)=>{const b=el('button','',n);b.setAttribute('role','tab');b.ariaSelected=!k;
+    b.onclick=()=>{for(const x of pest.children)x.ariaSelected=x===b;document.documentElement.classList.toggle('acerca',k===1)};pest.append(b)});$('h1').after(pest)}
+// --- ventana de ajustes. La fuente dice si tiene sonido, pero no el reposo: ahi se marca lo ultimo enviado.
+const OPCIONES=[['sonido','Sonido de los controles','Lo que suena al mover los botones de la fuente.',[['si','Con sonido'],['no','Sin sonido']]],
+  ['reposo','Reposo','Tiempo sin tocar la fuente hasta que se duerme.',[['60','1 min'],['300','5 min'],['600','10 min'],['1800','30 min'],['3600','1 h']]],
+  ['zona','Zona horaria','Para ver la hora nueva, apaga y prende la fuente. Empieza en 00:00 hasta que la toma del WiFi.',[]]];
+const grupos=[],ficha=el('dl');
+if(AJUSTES){$('h1').textContent='Ajustes';for(const[id,titulo,texto,ops]of OPCIONES){const d=el('div'),nota=el('p','',texto),fila=id==='zona'?el('select'):el('div','opciones');
+    const enviar=async v=>{g.ocupado=true;verAjustes();let bien=false;
+      try{bien=(await fetch('/ajuste/'+id+'/'+v,{method:'POST'})).ok}catch{}
+      g.ocupado=false;nota.className=bien?'':'falla';nota.textContent=bien?texto:'La fuente no contestó. Prueba otra vez.';if(bien)g.valor=v;verAjustes()},bs=ops.map(([v,n])=>{const b=el('button','',n);b.valor=v;b.onclick=()=>enviar(v);fila.append(b);return b}),g={id,bs};grupos.push(g);
+    if(id==='zona'){g.lista=fila;fila.ariaLabel=titulo;fila.onchange=()=>enviar(fila.value)}
+    d.append(el('h2','',titulo),nota,fila);$('#ajustes').append(d)}
+  const d=el('div');const w=el('button','ancho','WiFi y Bluetooth por USB');w.onclick=()=>api?.wifi();d.append(el('h2','','Información del dispositivo'),ficha,w);$('#ajustes').append(d,el('p','','La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.'))}
+function verLista(g,zonas){const l=g.lista,poner=(v,n)=>{const o=el('option','',n);o.value=v;l.append(o)};
+  if(zonas&&!l.length)for(const[z,n]of Object.entries(zonas))poner(z.replaceAll('/','-'),n);
+  l.disabled=!vivo||!!g.ocupado;if(g.ocupado||document.activeElement===l&&l.value===g.valor)return;
+  if(g.valor&&![...l.options].some(o=>o.value===g.valor))poner(g.valor,g.valor.replaceAll('-','/'));l.value=g.valor||''}
+let porUsb=false;
+function verAjustes(m){if(m){porUsb=m.medio==='usb';poner($('#ajustes>p'),porUsb&&vivo?'Por USB puedes cambiar la zona horaria. La fuente solo acepta el sonido y el reposo por WiFi.':'La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.')}for(const g of grupos){if(m&&!g.ocupado)g.valor=m.ajustes[g.id];if(g.lista)verLista(g,m?.zonas);for(const b of g.bs){b.disabled=!vivo||porUsb||!!g.ocupado;b.ariaPressed=b.valor===g.valor}}
+  if(!m)return;const e=m.equipo,t=m.encendida,filas=[['Conexión',$('#estado span').textContent],['Modelo',e.modelo],['Firmware',m.version],['Idioma',e.idioma],['Identificador',e.id],['Dirección IP',e.ip],['Encendida hace',t==null?'':(t>=3600?Math.floor(t/3600)+' h ':'')+Math.floor(t/60%60)+' min']].filter(f=>f[1]);
+  const k=JSON.stringify(filas);if(ficha.k!==k){ficha.k=k;ficha.replaceChildren(...filas.flatMap(([a,b])=>[el('dt','',a),el('dd','',b)]))}}
+// --- ventana de WiFi y Bluetooth: habla con la fuente por USB. La clave solo va al programa de esta PC y no se guarda.
+let verWifi=()=>{};
+if(WIFI){$('h1').textContent='WiFi y Bluetooth';let elegida=null,visto='',w=null,pedida=false,previo='';const SENAL=['débil','débil','regular','buena','muy buena'];
+  const c1=el('div'),nota=el('p'),leerla=el('button','ancho','Actualizar'),c2=el('div'),lista=el('div'),c3=el('div'),clave=el('div'),campo=el('input'),ojo=el('button','','Mostrar'),conectar=el('button','ancho fuerte','Conectar la fuente'),aviso=el('p'),titulo=el('h2'),radios=[];
+  c2.id='redes';clave.id='clave';campo.type='password';campo.autocomplete='off';campo.placeholder='Clave, o vacío si no tiene';campo.maxLength=63;campo.ariaLabel='Clave del WiFi';
+  ojo.onclick=()=>{const t=campo.type==='text';campo.type=t?'password':'text';ojo.textContent=t?'Mostrar':'Ocultar'};
+  const pedir=async(que,datos)=>{if(w)w.paso='enviando';verWifi();let bien=false;try{bien=(await fetch('/wifi/'+que,{method:'POST',body:datos&&JSON.stringify(datos)})).ok}catch{}await leer();if(!bien&&w){w.falla='No se pudo empezar. Prueba otra vez.';verWifi()}};
+  c1.append(el('h2','','Conexión USB'),nota);
+  for(const[id,nombre]of[['wifi','WiFi'],['bluetooth','Bluetooth']]){const f=el('div','radio'),b=el('button');b.role='switch';b.ariaLabel=nombre;b.onclick=()=>pedir(id+'/'+(w[id]?'no':'si'));f.append(el('span','',nombre),b);c1.append(f);radios.push([id,b])}
+  c1.append(leerla);clave.append(campo,ojo);c2.append(el('h2','','Redes'),lista);c3.append(titulo,aviso,clave,conectar);$('#wifi').append(c1,c2,c3);
+  leerla.onclick=()=>{elegida=null;pedir('leer')};
+  const enviar=()=>{const d={red:elegida.red,clave:elegida.guardada&&!campo.value?null:campo.value};campo.value='';pedir('conectar',d)};conectar.onclick=enviar;
+  campo.oninput=()=>verWifi();campo.onkeydown=e=>{if(e.key==='Enter'&&!conectar.disabled)enviar()};
+  const PASOS={leyendo:'Leyendo la fuente.',enviando:'Un momento.',wifi:'Cambiando el WiFi. Puede tardar un minuto.',bluetooth:'Cambiando el Bluetooth.'};
+  verWifi=()=>{if(!w)return;const ocupado=!!w.paso&&w.paso!=='listo',listo=w.paso==='listo';
+    if(w.usb===1&&!w.leida&&!pedida&&!ocupado){pedida=true;return pedir('leer')}
+    nota.className=w.falla?'falla':listo?'bien':'';
+    poner(nota,w.falla||PASOS[w.paso]||(w.paso==='conectando'?'Conectando la fuente a '+w.red+'. Puede tardar un minuto.':listo?'Listo. La fuente entró a '+w.red+(vivo?' y el panel ya la encontró.':'. Esperando al panel.'):w.usb===0?'Conecta la fuente a esta PC con el cable USB y enciéndela.':!w.leida?'Hay un aparato conectado.':w.wifi===false?'El WiFi está apagado. Préndelo para ver las redes y usar el panel.':w.ip?'La fuente está en '+w.actual+', con la dirección '+w.ip+'.':'El WiFi está encendido, pero la fuente no está en ninguna red.'));
+    for(const[id,b]of radios){b.disabled=ocupado||!w.usb||w[id]==null;b.ariaChecked=!!w[id];b.title=w[id]==null?'Sin leer':w[id]?'Encendido':'Apagado'}
+    leerla.disabled=ocupado||!w.usb;if(listo&&previo!=='listo'||!w.usb&&!ocupado)elegida=null;previo=w.paso;
+    const redes=[...w.redes.map(r=>({...r,guardada:w.guardadas.includes(r.red)})),...w.guardadas.filter(g=>!w.redes.some(r=>r.red===g)).map(g=>({red:g,guardada:true}))];
+    c2.style.display=redes.length?'':'none';c3.hidden=!elegida;
+    const k=JSON.stringify([redes,elegida?.red,ocupado,w.ip,w.actual]);if(k!==visto){visto=k;lista.replaceChildren(...redes.map(r=>{const b=el('button'),puesta=w.ip&&r.red===w.actual;
+      b.append(el('span','',r.red),el('span','',[puesta?'Conectada':r.guardada&&'Guardada',r.senal!=null?'señal '+SENAL[r.senal]:!puesta&&w.wifi&&'fuera de alcance'].filter(Boolean).join(' · ')));b.disabled=ocupado;if(r.red===elegida?.red)b.style.background='var(--suave2)';b.onclick=()=>{elegida=r;campo.value='';verWifi();if(!r.guardada)campo.focus()};return b}))}
+    if(elegida){poner(titulo,elegida.red);const n=campo.value.length;conectar.disabled=ocupado||n>0&&n<8;poner(aviso,(elegida.guardada?'La fuente ya tiene su clave. Escríbela solo si cambió. ':'')+'Dejará la red que usa ahora. La PC debe estar en la misma red.')}};
+  const leer=async()=>{try{w=await(await fetch('/wifi')).json();verWifi()}catch{}};leer();setInterval(leer,1000)}
+// --- codigo QR de la direccion para el celular. Siempre version 3 (29 x 29), correccion M y hasta 42 letras.
+function hacerQr(texto){
+  const N=29,q=[...Array(N)].map(()=>Array(N).fill(null)),datos=new TextEncoder().encode(texto);if(datos.length>42)return null;
+  const bits=[];const poner=(n,k)=>{while(k--)bits.push(n>>k&1)};poner(4,4);poner(datos.length,8);datos.forEach(x=>poner(x,8));poner(0,4);
+  const pal=[];for(let i=0;i<bits.length;i+=8)pal.push(bits.slice(i,i+8).reduce((a,x)=>a*2+x,0));for(let r=236;pal.length<44;r^=236^17)pal.push(r);
+  // Reed-Solomon: 26 palabras de correccion
+  const por=(a,b)=>{let r=0;for(;b;b>>=1){if(b&1)r^=a;a=a<<1^(a>>7)*285}return r};
+  let gen=[1];for(let i=0,x=1;i<26;i++,x=por(x,2)){const g=[...gen,0];gen.forEach((c,k)=>g[k+1]^=por(c,x));gen=g}
+  const resto=[...pal,...Array(26).fill(0)];for(let i=0;i<44;i++){const c=resto[i];gen.forEach((g,k)=>resto[i+k]^=por(g,c))}
+  const todo=[...pal,...resto.slice(44)].flatMap(x=>[7,6,5,4,3,2,1,0].map(k=>x>>k&1));
+  // Dibujos fijos: esquinas, alineacion, lineas de puntos y formato (M, mascara 0)
+  const cuadro=(f,c,r)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(q[f+a]?.[c+b]!==undefined){const d=Math.max(Math.abs(a),Math.abs(b));q[f+a][c+b]=+(r===4?d<2||d===3:d!==1)}};
+  cuadro(3,3,4);cuadro(3,N-4,4);cuadro(N-4,3,4);cuadro(22,22,2);
+  for(let i=8;i<N-8;i++)q[6][i]=q[i][6]=+(i%2===0);
+  const formato=[...'101010000010010'].map(Number);
+  formato.forEach((x,i)=>{q[8][i<6?i:i<7?7:N-15+i]=x;q[i<7?N-1-i:i<9?15-i:14-i][8]=x});q[N-8][8]=1;
+  let n=0;for(let c=N-1,sube=true;c>0;c-=2,sube=!sube){if(c===6)c--;for(let k=0;k<N;k++){const f=sube?N-1-k:k;for(const x of[c,c-1])if(q[f][x]===null)q[f][x]=(todo[n++]||0)^((f+x)%2===0)}}
+  return q}
+let movil='',dibujado='';
+function verQr(){if(!movil){$('#qr').hidden=true;return}if(movil===dibujado)return;const q=hacerQr(movil),cv=$('#qr canvas'),L=6,x=cv.getContext('2d');dibujado=movil;poner($('#direccion'),movil);cv.hidden=!q;if(!q)return;
+  cv.width=cv.height=37*L;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';q.forEach((r,f)=>r.forEach((v,c)=>{if(v)x.fillRect((c+4)*L,(f+4)*L,L,L)}))}
+$('#celular').onclick=()=>{verQr();$('#qr').hidden=false;$('#cerrarqr').focus()};$('#cerrarqr').onclick=()=>{$('#qr').hidden=true};$('#qr').onclick=e=>{if(e.target===e.currentTarget)e.target.hidden=true};
+// --- al abrir: buscar la fuente, y si esta por USB ofrecer el WiFi una vez
+const velo=$('#buscando'),avisoUsb=$('#avisousb'),nomas=el('input'),abierta=Date.now();let avisado=false;nomas.type='checkbox';$('#nomas').prepend(nomas);velo.hidden=!!CHICA;
+function inicioApp(m){if(CHICA)return;if(m.estado==='conectada')velo.hidden=true;$('#sindriver').hidden=!m.falta_driver;
+  if(!velo.hidden)poner($('#buscando p'),m.falta_driver?'Por WiFi y por USB':(m.detalle||'').startsWith('Otro programa')?m.detalle:Date.now()-abierta>15000?'Enciende la fuente. Debe estar en el mismo WiFi que esta PC o conectada por USB.':'Por WiFi y por USB');
+  if(m.medio!=='usb'||!vivo){avisoUsb.hidden=true;return}
+  if(api&&!avisado&&localStorage.sinAvisoWifi!=='1'){avisado=true;avisoUsb.hidden=false;$('#irwifi').focus()}}
+const cerrarAviso=()=>{if(nomas.checked)localStorage.sinAvisoWifi='1';avisoUsb.hidden=true};$('#seguirusb').onclick=cerrarAviso;for(const a of velo.querySelectorAll('a'))a.onclick=e=>{if(api){e.preventDefault();api.descargas(a.id)}};$('#irwifi').onclick=()=>{cerrarAviso();api.wifi()};
+const ESTADOS={conectada:['bien','Conectada'],conectando:['aviso','Conectando con la fuente'],buscando:['aviso','Buscando la fuente en tu red'],espera:['','En espera'],pausa:['aviso','Sin mediciones nuevas'],
+  cortada:['mal','Conexión perdida, reintentando'],sin_conexion:['mal','No encuentro la fuente, reintentando'],panel:['mal','VoltDeck está cerrado']};
+function estado(e,detalle,desde){const[c,t]=ESTADOS[e]||ESTADOS.conectando;$('#estado i').className=c;vivo=e==='conectada';
+  poner($('#estado span'),t+(desde?' desde las '+desde:''));$('#estado').title=detalle||'';$('main').classList.toggle('viejo',!vivo)}
+let ultimas=null;   // promedio de lo que llego en el ultimo envio, para los numeros
+function valores(){const u=ultimas;
+  for(const t of document.querySelectorAll('.t')){const usa=vivo&&u&&u[2+2*t.canal]>.004;t.classList.toggle('activo',!!usa);poner(t.uso,MINI?$('#estado span').textContent.split(',')[0]:usa?'Entregando':'Sin consumo');if(!u)continue;
+    const v=u[1+2*t.canal],i=u[2+2*t.canal];[v,i,v*i].forEach((n,k)=>{const x=num(n,DATOS[k][3]);if(t.vals[k].data!==x)t.vals[k].data=x});
+    if(usa){const d=v*i>20?'.5s':v*i>5?'.9s':v*i>1?'1.5s':'2.6s';if(t.dur!==d)t.flujo.style.setProperty('--dur',t.dur=d)}}}
+let vistos='';
+function cortes(l){const k=l.length&&JSON.stringify(l[0])+l.length;if(!k||k===vistos)return;vistos=k;const d=$('#lista'),t=el('table'),f=el('tr');
+  ['Inicio','Duración','Motivo','¿Volvió sola?'].forEach(x=>f.append(el('th','',x)));t.append(f);
+  l.slice(0,8).forEach(c=>{const r=el('tr');[c.inicio,c.segundos+' s',c.motivo,c.recuperado].forEach(x=>r.append(el('td','',x)));t.append(r)});d.replaceChildren(t);if(l.length>8)d.append('Aquí van los últimos 8. Todos quedan en registro_cortes.csv.');
+  poner($('#vercortes'),l.length+(l.length>1?' cortes':' corte')+' de conexión')}
+new EventSource('/datos').onmessage=e=>{const m=JSON.parse(e.data);llego=Date.now();
+  if(CHICA&&m.oscuro!==(T===OSCURO))tema(m.oscuro);
+  if(m.nombres){crear(m.nombres);hist=[]}
+  const n=m.mediciones;horaFuente=m.hora;
+  if(n.length){for(const x of n)hist.push(x);const a=buscar(hist,m.hora-VENTANA-3);if(a>500)hist.splice(0,a);
+    const f=n.slice(-20);ultimas=f[0].map((_,k)=>f.reduce((s,x)=>s+x[k],0)/f.length)}
+  // Conectada pero sin datos recientes: avisar en vez de dejar un numero viejo como actual.
+  const viejo=hist.length&&m.hora-hist[hist.length-1][0]>1.5;
+  estado(m.estado==='conectada'&&viejo?'pausa':m.estado,m.detalle,m.corte_desde);cortes(m.cortes);valores();if(razon)ajustar();seguir(m.pantalla);totales(m.totales);etiquetar(m);inicioApp(m);if(AJUSTES)verAjustes(m);if(vivo&&m.medio==='usb')poner($('#estado span'),'Conectada por USB');
+  poner($('#info'),[m.version&&'Firmware '+m.version,m.encendida!=null&&'encendida hace '+Math.floor(m.encendida/60)+' min'].filter(Boolean).join(' · ')||ACERCA.lema);
+  movil=m.celular;$('#celular').hidden=!movil||!['localhost','127.0.0.1'].includes(location.hostname);if(!$('#qr').hidden)verQr();
+  poner($('#ajuste'),m.medio==='usb'&&vivo?'No cambia las salidas. Recibe las mediciones por USB y deja de pedirlas al cerrarse.':m.enviando?'No cambia las salidas. Activó el envío de mediciones y lo apaga al cerrarse.':m.estado==='conectada'?'No cambia las salidas. El envío de mediciones ya estaba activado.':'No cambia las salidas. Al conectar activa el envío de mediciones.')};
+const inicio=()=>{if(location.hash)location.hash=''};
+onhashchange=ver;$('#volver').onclick=inicio;$('#vercortes').onclick=()=>{location.hash='cortes'};onkeydown=e=>{if(e.key==='Escape')!$('#qr').hidden?$('#qr').hidden=true:!avisoUsb.hidden?cerrarAviso():AJUSTES||WIFI?api?.cerrar():inicio()};
+// Solo en la app de Windows: la ventana no tiene marco y estos botones lo sustituyen.
+addEventListener('pywebviewready',()=>{api=pywebview.api;const q=$('#esquina');$('#marco').hidden=q.hidden=false;document.body.classList.add('app');avisarTema();
+  for(const b of['minimizar','maximizar','cerrar'])$('#'+b).onclick=()=>api[b]();
+  $('#abrirajustes').onclick=()=>api.ajustes();if(!CHICA)$('.pywebview-drag-region').ondblclick=()=>api.maximizar();
+  q.onpointerdown=e=>{q.setPointerCapture(e.pointerId);const w=innerWidth-e.screenX,h=innerHeight-e.screenY;let ocupado=false;
+    q.onpointermove=async m=>{if(ocupado)return;ocupado=true;const x=w+m.screenX,y=h+m.screenY;if(razon){const a=Math.max(26,(x/razon+y)/2);await api.medir(Math.ceil(a*razon),Math.round(a))}else await api.medir(MINI?Math.max(180,x):x,MINI?Math.max(44,y):y);ocupado=false}};
+  q.onpointerup=q.onpointercancel=()=>{q.onpointermove=null}});
+setInterval(()=>{if(llego&&Date.now()-llego>3000){estado('panel');valores();if(AJUSTES)verAjustes()}},1000);
+(function cuadro(t){for(const g of gr){const z=zooms[g.c],avance=quieto||z.fin!=null?200:400*z.ancho/(g.cv.clientWidth||1);
+  if(t-(g.dibujada||0)>(g.toque?30:Math.min(200,Math.max(32,avance)))){g.dibujada=t;g.toque=false;dibujar(g)}}requestAnimationFrame(cuadro)})(0);
+</script></body></html>

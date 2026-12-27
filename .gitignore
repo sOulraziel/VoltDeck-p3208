@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+app/
+build/
+dist/
+*.spec
+
+# Datos de cada quien: IP, identificador de la fuente y registros
+ip_fuente.txt
+id_fuente.txt
+ajuste_por_restaurar.txt
+registro_cortes.csv
+*.log
+
+# El firmware es de la marca: no se publica aqui
+firmware/
+*.bin

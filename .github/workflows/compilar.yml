@@ -1,0 +1,36 @@
+# Crea VoltDeck.exe. Al subir una etiqueta v*, deja la descarga como borrador para revisarla.
+name: Compilar
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python panel/construir.py
+      - name: Comprobar y comprimir
+        shell: pwsh
+        run: |
+          foreach ($f in "VoltDeck.exe", "LICENSE", "EXCEPCION.txt", "AVISOS-DE-TERCEROS.txt") {
+            if (-not (Test-Path "app/VoltDeck/$f")) { throw "Falta $f" }
+          }
+          Compress-Archive app/VoltDeck VoltDeck-Windows.zip
+          (Get-FileHash VoltDeck-Windows.zip).Hash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoltDeck-Windows
+          path: VoltDeck-Windows.zip
+      - name: Borrador de la descarga
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME VoltDeck-Windows.zip --draft --title "VoltDeck $env:GITHUB_REF_NAME" --notes "Descomprime la carpeta completa y abre VoltDeck.exe. No esta firmado, asi que Windows puede mostrar una advertencia."

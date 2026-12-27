@@ -1,0 +1,74 @@
+# VoltDeck
+
+Your bench power supply, on your PC and phone. It shows live voltage, current and power, without the manufacturer's software.
+
+Works with: AiXun P3208.
+
+[Español](README.md)
+
+![VoltDeck panel](capturas/panel-oscuro.png)
+
+> Unofficial project, not affiliated with AiXun. Tested only with **one P3208 running firmware 2.20**. Screenshots use a simulated supply. The app's interface is in Spanish.
+
+## What it does
+
+- Shows all four outputs live (about 96 readings per second), with a chart, zoom, maximum, minimum, mAh and mWh.
+- Shows CC or CV and the charging protocol when the supply reports them.
+- Opens each output in a small always-on-top window, handy next to a schematic.
+- Works over WiFi or USB. If the supply's address changes, it finds it again on the network.
+- Opens on your phone by scanning a QR code.
+- Changes the supply's sound, sleep time and time zone, and turns its WiFi and Bluetooth on or off over USB.
+
+**It does not control the outputs:** it never sends voltage, current or on/off commands.
+
+## Requirements
+
+- Windows 10 or 11 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 includes it.
+- A P3208 with firmware 2.20. Update it with the [manufacturer's software](https://www.aixuntech.com/download/).
+- For WiFi: the supply and the PC on the same network.
+- For USB: the [FTDI VCP driver](https://ftdichip.com/drivers/vcp-drivers/). Windows usually installs it by itself.
+
+Close the AiXun software before using VoltDeck.
+
+## Download
+
+Get `VoltDeck-Windows.zip` from [Releases](../../releases), unzip the whole folder and open `VoltDeck.exe`. The program is not signed, so Windows may show a warning when you open it.
+
+## Building it
+
+With Python 3.13 on Windows, from the project folder:
+
+```bat
+py -3.13 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python panel\construir.py
+```
+
+The result is `app\VoltDeck\VoltDeck.exe`. Distribute the whole folder, including `LICENSE`, `EXCEPCION.txt` and `AVISOS-DE-TERCEROS.txt` (third-party notices).
+
+### Without building
+
+`python panel\panel_p3208.py` opens the same panel in your browser, over WiFi only. It needs no libraries.
+
+## What it changes on the supply
+
+- While open over WiFi, it turns on the reading stream (setting `0x58`) and restores it when closed.
+- Sound, sleep time, time zone, WiFi and Bluetooth change only when you ask. Sound and sleep time can only be changed over WiFi.
+
+## Privacy and security
+
+- No accounts, internet or external servers.
+- The phone panel has no password: anyone on your network can see the readings. Use it only on networks you trust, and allow it in Windows Firewall for private networks only. Settings can only be changed from the PC.
+- The WiFi password you type goes straight to the supply over USB. VoltDeck does not store or show it.
+- Local data (IP, supply identifier and disconnection log) stays in `%LOCALAPPDATA%\VoltDeck`. Remove personal details before sharing it in a report.
+
+## Not confirmed yet
+
+- Connecting the supply to a new network from VoltDeck has only been tested with a simulator. If it fails, the supply may be left without WiFi until you set it up again over USB.
+- Other models or firmware versions.
+
+## Licence
+
+[GPL-3.0](LICENSE) © 2026 Mario Torres ([sOulraziel](https://github.com/sOulraziel)). You may use, change and share it; if you distribute a version, you must also provide its source code under this same licence. An [additional permission](EXCEPCION.txt) covers the Microsoft components bundled with the .exe. Libraries keep their own licences: [AVISOS-DE-TERCEROS.txt](AVISOS-DE-TERCEROS.txt).
+
+AiXun and P3208 are mentioned only to say which device it works with.
