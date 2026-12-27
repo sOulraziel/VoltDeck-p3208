@@ -13,6 +13,7 @@ Live voltage, current and power, without the manufacturer's software.
   <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-1f7ae0">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-16a07a"></a>
   <img alt="AiXun P3208" src="https://img.shields.io/badge/Works%20with-AiXun%20P3208-e2661a">
+  <a href="https://ko-fi.com/soulraziel"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-ff5e5b?logo=ko-fi&logoColor=white"></a>
 </p>
 
 [**Download for Windows**](../../releases) · [Requirements](#requirements) · [Español](README.md)
@@ -98,7 +99,7 @@ Close the AiXun software before using VoltDeck.
 
 ## Download
 
-Get `VoltDeck-1.0-windows.zip` from [Releases](../../releases), unzip the whole folder and open `VoltDeck.exe`. The program is not signed, so Windows may show a warning when you open it.
+Get the `VoltDeck-…-windows.zip` file from [Releases](../../releases), unzip the whole folder and open `VoltDeck.exe`. The program is not signed, so Windows may show a warning when you open it.
 
 ## Building it
 
@@ -134,6 +135,10 @@ The result is `app\VoltDeck\VoltDeck.exe`. Distribute the whole folder, includin
 
 - Connecting the supply to a new network from VoltDeck has only been tested with a simulator. If it fails, the supply may be left without WiFi until you set it up again over USB.
 - Other models or firmware versions.
+
+## ☕ Buy me a coffee
+
+VoltDeck is free. If it helps you at the bench, you can support it at [ko-fi.com/soulraziel](https://ko-fi.com/soulraziel). Thank you!
 
 ## Licence
 

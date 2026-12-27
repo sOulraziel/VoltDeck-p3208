@@ -13,6 +13,7 @@ Voltaje, corriente y potencia en vivo, sin el programa de la marca.
   <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-1f7ae0">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licencia-GPL--3.0-16a07a"></a>
   <img alt="AiXun P3208" src="https://img.shields.io/badge/Compatible%20con-AiXun%20P3208-e2661a">
+  <a href="https://ko-fi.com/soulraziel"><img alt="Invítame un café" src="https://img.shields.io/badge/Inv%C3%ADtame%20un%20caf%C3%A9-Ko--fi-ff5e5b?logo=ko-fi&logoColor=white"></a>
 </p>
 
 [**Descargar para Windows**](../../releases) · [Qué necesitas](#qué-necesitas) · [English](README.en.md)
@@ -98,7 +99,7 @@ Cierra el programa AiXun antes de usar VoltDeck.
 
 ## Descargar
 
-Baja `VoltDeck-1.0-windows.zip` desde [Releases](../../releases), descomprime la carpeta completa y abre `VoltDeck.exe`. El programa no está firmado, así que Windows puede mostrar una advertencia al abrirlo.
+Baja el archivo `VoltDeck-…-windows.zip` desde [Releases](../../releases), descomprime la carpeta completa y abre `VoltDeck.exe`. El programa no está firmado, así que Windows puede mostrar una advertencia al abrirlo.
 
 ## Crear el programa
 
@@ -134,6 +135,10 @@ Queda en `app\VoltDeck\VoltDeck.exe`. Reparte la carpeta completa, con `LICENSE`
 
 - Conectar la fuente a una red nueva desde VoltDeck solo se probó con un simulador. Si falla, puede quedar sin WiFi hasta configurarla otra vez por USB.
 - La lectura de otros modelos o versiones de firmware.
+
+## ☕ Invítame un café
+
+VoltDeck es gratis. Si te sirve en el taller, puedes apoyar el proyecto en [ko-fi.com/soulraziel](https://ko-fi.com/soulraziel). ¡Gracias!
 
 ## Licencia
 

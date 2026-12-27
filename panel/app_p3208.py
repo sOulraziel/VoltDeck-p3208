@@ -26,7 +26,8 @@ import wifi_usb
 TITULO = "VoltDeck"
 NOMBRE_ANTERIOR = "Panel P3208"
 PAGINAS = {"marca": "https://www.aixuntech.com/download/",
-           "driver": "https://ftdichip.com/drivers/vcp-drivers/"}
+           "driver": "https://ftdichip.com/drivers/vcp-drivers/",
+           "cafe": "https://ko-fi.com/soulraziel"}
 
 
 TITULOS = {"Tipo C": "Type C", "Tipo A": "Type A", "Batería": "Battery", "Salida DC": "DC output",

@@ -185,7 +185,7 @@ const EN_US={
 "Python.NET y clr_loader":"Python.NET and clr_loader",
 "GPL-2.0 con excepción":"GPL-2.0 with exception",
 "Qué es VoltDeck":"What is VoltDeck",
-"Hecha con":"Built with",
+"Hecha con":"Built with","☕ Invítame un café":"☕ Buy me a coffee",
 "Licencia GPL-3.0":"GPL-3.0 licence",
 "Acerca de":"About",
 "Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.":"Shows the live voltage, current and power of your bench power supply. Not affiliated with the manufacturers. Works with: AiXun P3208.",
@@ -491,7 +491,7 @@ function dibujar(G){
     const a=G.tip.offsetWidth;G.tip.style.left=Math.max(0,Math.min(W-a,px+a+12>W?px-a-12:px+12))+'px'}
 }
 // --- "Acerca de". Aqui se cambian el nombre, la version y el autor.
-const ACERCA={nombre:'VoltDeck',lema:'Tu fuente, en la PC y el celular',version:'1.0',anio:2026,autor:'Mario Torres',github:'sOulraziel'};
+const ACERCA={nombre:'VoltDeck',lema:'Tu fuente, en la PC y el celular',version:'1.0.1',anio:2026,autor:'Mario Torres',github:'sOulraziel',cafe:'ko-fi.com/soulraziel'};
 const LIBRERIAS=[['Python','PSF'],['pywebview','BSD-3-Clause'],['pySerial','BSD-3-Clause'],['Python.NET y clr_loader','MIT'],['Bottle','MIT'],['PyInstaller','GPL-2.0 con excepción'],['Microsoft Edge WebView2','BSD-3-Clause']];
 const GPL=`VoltDeck
 Copyright (C) ${ACERCA.anio} ${ACERCA.autor} (${ACERCA.github})
@@ -504,7 +504,8 @@ You should have received a copy of the GNU General Public License along with thi
 if(AJUSTES){
   const s=$('#acerca'),marca=el('div','marca'),logo=$('.logo').cloneNode(true),yo=el('div'),fuente=el('div'),libs=el('div'),lic=el('div'),lista=el('dl');
   yo.append(el('h2','',ACERCA.nombre),el('p','',ACERCA.lema),el('p','',L('Versión ','Version ')+ACERCA.version+' · '+ACERCA.autor),el('p','','GitHub: '+ACERCA.github));marca.append(logo,yo);
-  fuente.append(el('h2','','Qué es VoltDeck'),el('p','','Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.'));
+  const cafe=el('button','ancho','☕ Invítame un café');cafe.title=ACERCA.cafe;cafe.onclick=()=>api?api.descargas('cafe'):open('https://'+ACERCA.cafe,'_blank','noopener');
+  fuente.append(el('h2','','Qué es VoltDeck'),el('p','','Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.'),cafe);
   LIBRERIAS.forEach(([n,l])=>lista.append(el('dt','',n),el('dd','',l)));libs.append(el('h2','','Hecha con'),lista);
   lic.append(el('h2','','Licencia GPL-3.0'),el('p','','Puedes usarla, cambiarla y compartirla. Si repartes una versión, entrega también su código con esta misma licencia. Sin garantía.'),el('pre','',GPL));s.append(marca,fuente,libs,lic);
   const pest=el('div','pest');pest.setAttribute('role','tablist');[['Ajustes','#ajustes'],['Acerca de','#acerca']].forEach(([n,id],k)=>{const b=el('button','',n);b.setAttribute('role','tab');b.ariaSelected=!k;
