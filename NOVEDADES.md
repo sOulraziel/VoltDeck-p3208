@@ -1,7 +1,8 @@
 **Tu fuente de laboratorio, en la PC y el celular.** Voltaje, corriente y potencia en vivo, sin el programa de la marca. Compatible con AiXun P3208 (firmware 2.20).
 
-## Novedades de la 1.0.1
-- ☕ Botón "Invítame un café" en Acerca de.
+## Novedades de la 1.0.2
+- 🔧 Encuentra la fuente aunque la enciendas después de abrir VoltDeck.
+- Busca más seguido y anota en `panel.log` lo que pasa con la conexión, sin direcciones.
 
 ## Qué trae VoltDeck
 - 🌐 En español e inglés. Usa el idioma de Windows y se cambia en Ajustes.
@@ -19,4 +20,4 @@ Descarga el zip, descomprime la carpeta completa y abre `VoltDeck.exe`. No está
 
 **Your bench power supply, on your PC and phone.** Live readings over WiFi or USB, without the manufacturer's software. In English and Spanish. Download the zip, extract the whole folder and open `VoltDeck.exe`. It is not signed, so Windows may show a warning.
 
-New in 1.0.1: a "Buy me a coffee" button in About.
+New in 1.0.2: finds the supply even if you turn it on after opening VoltDeck.

@@ -25,6 +25,7 @@ import struct
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -44,7 +45,8 @@ RITMO = 96               # mediciones por segundo que manda la fuente
 HISTORIA = RITMO * 125   # mediciones guardadas (algo mas de 2 minutos)
 SIN_DATOS = 5            # segundos sin mediciones para darlo por cortado
 GRACIA = 10              # segundos de espera al cerrarse la ultima pagina
-ESPERAS = (1, 2, 5, 10, 15)
+ESPERAS = (1, 2, 3, 5)   # segundos entre intentos; asi la encuentra pronto al encenderla
+REACTIVAR = 2            # segundos sin la primera medicion para volver a pedirlas
 ESTADO = 0xAAC4          # mensaje JSON con lo que muestra la pantalla de la fuente
 AVISOS = 0xAAC3          # mensaje JSON con idioma y sonido
 CADA_AVISO = 5           # segundos entre consultas
@@ -122,7 +124,7 @@ class Fuente(threading.Thread):
         self.fin = threading.Event()
         self.cambio = threading.Condition()
         self.vistas, self.ultima_vista = 0, 0.0
-        self.estado, self.detalle = "espera", ""
+        self.estado, self.detalle, self.ultima_nota = "espera", "", ""
         self.usb = None               # modulo wifi_usb; solo en la app de Windows
         self.medio, self.ip_por_usb = "", None    # wifi o usb, e IP que dio la fuente por USB
         self.falta_driver = False     # enchufada por USB, pero Windows no tiene su driver
@@ -538,7 +540,7 @@ class Fuente(threading.Thread):
                 self.f_previo.write_text("1", encoding="ascii")
                 s.sendall(p.trama_mediciones(True))
             self.ultimo_dato = time.monotonic()
-            llegaron, antes = False, self.total
+            llegaron, antes, activado = False, self.total, time.monotonic()
             consulta, sin_respuesta, orden, avisos = 0.0, 0, None, 0.0
             while self.activa():
                 # Se pide de a un estado: si lo envia sin parar, manda menos mediciones.
@@ -567,6 +569,16 @@ class Fuente(threading.Thread):
                         s.sendall(pedir_estado(False))
                         sin_respuesta = 0
                         self.leer_estado(datos)
+                # Recien encendida, la fuente puede decir que ya las envia sin hacerlo, o perder
+                # la orden porque aun arranca. Apagar y encender el envio la despierta.
+                if not llegaron and self.total == antes and time.monotonic() - activado > REACTIVAR:
+                    if ajuste == b"2":
+                        self.f_previo.write_text("1", encoding="ascii")
+                    self.nota("sin mediciones: se vuelve a activar el envio")
+                    s.sendall(p.trama_mediciones(False))
+                    time.sleep(0.3)
+                    s.sendall(p.trama_mediciones(True))
+                    activado = time.monotonic()
                 if not llegaron and self.total > antes:
                     llegaron = True
                     self.cerrar_corte(True)
@@ -601,12 +613,21 @@ class Fuente(threading.Thread):
         except OSError as e:          # p. ej. abierto en Excel
             print("No pude escribir registro_cortes.csv:", e)
 
+    def nota(self, texto):
+        """Apunta en panel.log lo que cambia, sin direcciones ni identificadores."""
+        texto = re.sub(r"\d+\.\d+\.\d+\.\d+", "(ip)", texto)
+        if texto != self.ultima_nota:
+            self.ultima_nota = texto
+            print(f"{datetime.now():%H:%M:%S} {texto}")
+
     def poner(self, estado, detalle):
+        if estado not in ("buscando", "conectando"):     # se repiten en cada intento
+            self.nota(f"{estado} {detalle}".strip())
         with self.cambio:
             self.estado, self.detalle = estado, detalle
 
     # --- ciclo --------------------------------------------------------------
-    def run(self):
+    def ciclo(self):
         fallos, self.hubo_conexion = 0, False
         while not self.fin.is_set():
             mirando = self.activa()
@@ -647,8 +668,8 @@ class Fuente(threading.Thread):
                         motivo = str(e)
                         if self.estado == "conectada":
                             self.abrir_corte(motivo)
-                # Segundo fallo seguido y luego uno de cada dos: quiza cambio de IP.
-                if not self.conecto and fallos % 2 == 1 and self.buscar():
+                # Segundo fallo seguido, luego uno de cada dos y al final uno de cada seis: quiza cambio de IP.
+                if not self.conecto and fallos % (2 if fallos < 6 else 6) == 1 and self.buscar():
                     fallos = 0
                     continue
                 self.poner("cortada" if self.hubo_conexion else "sin_conexion", motivo)
@@ -658,6 +679,16 @@ class Fuente(threading.Thread):
                 while time.monotonic() < limite and not self.fin.wait(0.1):
                     if not mirando and self.activa():
                         break
+
+    def run(self):
+        """El ciclo de siempre; un error imprevisto se anota y no deja la app sin buscar."""
+        while not self.fin.is_set():
+            try:
+                self.ciclo()
+            except Exception:
+                traceback.print_exc()
+                self.poner("sin_conexion", "")
+                self.fin.wait(3)
         self.cerrar_corte(False)
         self.ultimo_intento()
 

@@ -311,6 +311,10 @@ def main():
         web = None                    # hay un panel abierto sin la app: solo mostrarlo
     if web:
         # La app no tiene consola: los mensajes van a un archivo.
+        try:                          # se conserva el de la vez anterior
+            (args.carpeta / "panel.log").replace(args.carpeta / "panel_anterior.log")
+        except OSError:
+            pass
         sys.stdout = sys.stderr = open(args.carpeta / "panel.log", "w",
                                        encoding="utf-8", buffering=1)
         fuente = panel.Web.fuente = panel.Fuente(args.ip, args.carpeta)
