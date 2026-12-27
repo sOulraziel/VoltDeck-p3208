@@ -67,6 +67,9 @@ class Marco:
         area = w.RECT.from_buffer(info, 20)
         return h, *((q.left, q.top, q.right - q.left, q.bottom - q.top) for q in (r, area))
 
+    def _minimizada(self):
+        return bool(ctypes.windll.user32.IsIconic(w.HWND(self._ventana.native.Handle.ToInt64())))
+
     @staticmethod
     def _poner(h, x, y, ancho, alto):
         ctypes.windll.user32.SetWindowPos(h, None, x, y, ancho, alto, 0x14)
@@ -139,7 +142,9 @@ class Marco:
                 self._minis[cual].restore()
                 self._minis[cual].show()
                 return
-            _, (x, y, ancho, alto), _ = self._medidas()
+            _, ventana, area = self._medidas()
+            # Minimizada no tiene lugar en la pantalla: se centra en el monitor.
+            x, y, ancho, alto = area if self._minimizada() else ventana
             escala = self._ventana.native._scale
             otra = Marco(self._puerto)
             otra._minis, otra._turno = self._minis, self._turno   # se cierran con el panel
@@ -165,8 +170,9 @@ class Marco:
 
 
 class Principal(Marco):
-    """La ventana principal: al cerrarla o minimizarla puede quedarse junto al reloj.
+    """La ventana principal, con su icono junto al reloj mientras VoltDeck esta abierto.
 
+    Minimizar la deja en la barra de tareas. La X pregunta si cerrar o dejarla junto al reloj.
     Las ventanas pequenas no cambian. Desde el icono se abre, se ven los ajustes o se sale.
     """
     def __init__(self, puerto, fuente):
@@ -175,45 +181,48 @@ class Principal(Marco):
         self._icono = None
         self._saliendo = False
 
-    def minimizar(self):
-        self._apartar("minimizar")
-
     def cerrar(self):
-        self._apartar("cerrar")
+        self._cerrar(self._fuente.bandeja if self._fuente else "cerrar")
 
-    def decidir(self, si, que):
-        """Respuesta a la pregunta de la primera vez."""
-        self._fuente.elegir_bandeja("si" if si else "no")
-        self._apartar(que)
+    def decidir(self, que, recordar):
+        """Respuesta a la pregunta de la X: "reloj" o "cerrar"."""
+        if recordar:
+            self._fuente.elegir_bandeja(que)
+        self._cerrar(que)
 
-    def _apartar(self, que):
-        elegido = self._fuente.bandeja if self._fuente else "no"
+    def _cerrar(self, que):
         try:
-            if elegido == "si":
+            if que == "reloj":
                 self._esconder()
                 return
-            # Si la pagina no puede preguntar, se hace lo normal.
-            if elegido == "" and self._ventana.evaluate_js(f"preguntarBandeja('{que}')"):
-                return
+            if que == "preguntar":
+                if self._minimizada():        # cerrada desde la barra de tareas: que se vea la pregunta
+                    self._abrir()
+                if self._ventana.evaluate_js("preguntarCierre()"):
+                    return
         except Exception as e:
             print("No pude dejarla junto al reloj:", e)
-        if que == "minimizar":
-            self._ventana.minimize()
-        else:
-            self._salir()
+        self._salir()                         # tambien si la pagina no puede preguntar
 
     def _al_cerrar(self):
         """Cierre pedido por Windows o por la barra de tareas. False lo cancela."""
         apagando = ctypes.windll.user32.GetSystemMetrics(0x2000)
-        if self._saliendo or apagando or not self._fuente or self._fuente.bandeja == "no":
+        if self._saliendo or apagando or not self._fuente or self._fuente.bandeja == "cerrar":
             self._quitar_icono()
             return True
-        threading.Thread(target=self._apartar, args=("cerrar",), daemon=True).start()
+        threading.Thread(target=self.cerrar, daemon=True).start()
         return False
 
     def _en_ventana(self, f):         # los controles de Windows solo se tocan desde su hilo
         from System import Func, Type
         self._ventana.native.Invoke(Func[Type](f))
+
+    def _mostrar_icono(self):
+        """Al abrir la app; si falla, la ventana funciona igual."""
+        try:
+            self._en_ventana(self._poner_icono)
+        except Exception as e:
+            print("No pude poner el icono junto al reloj:", e)
 
     def _esconder(self):
         self._en_ventana(self._poner_icono)
@@ -253,8 +262,6 @@ class Principal(Marco):
         self._ventana.show()
         self._ventana.restore()
         ctypes.windll.user32.SetForegroundWindow(self._medidas()[0])
-        if self._icono:
-            self._en_ventana(lambda: setattr(self._icono, "Visible", False))
 
     def _salir(self):
         self._saliendo = True
@@ -338,6 +345,8 @@ def main():
     if os.name == "nt":
         ventana.events.shown += marco._al_abrir
         ventana.events.closing += marco._al_cerrar
+        if fuente:
+            ventana.events.shown += marco._mostrar_icono
     ventana.events.closed += marco._cerrar_minis
     try:
         webview.start(probar if args.probar else None,

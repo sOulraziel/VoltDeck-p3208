@@ -83,7 +83,7 @@ Scan the QR code to view it on the same network.
 - Opens each output in a small always-on-top window, handy next to a schematic.
 - Works over WiFi or USB. If the supply's address changes, it finds it again on the network.
 - Opens on your phone by scanning a QR code.
-- When closed or minimized, it can stay next to the clock and keep measuring. It asks the first time, and you can change it in Settings.
+- Its icon stays next to the clock while VoltDeck is open. When you close it with the X, it asks whether to exit or keep measuring there, and you can change that in Settings. Minimizing leaves it on the taskbar.
 - Changes the supply's sound, sleep time and time zone, and turns its WiFi and Bluetooth on or off over USB.
 
 **It does not control the outputs:** it never sends voltage, current or on/off commands.

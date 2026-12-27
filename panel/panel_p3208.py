@@ -46,6 +46,7 @@ HISTORIA = RITMO * 125   # mediciones guardadas (algo mas de 2 minutos)
 SIN_DATOS = 5            # segundos sin mediciones para darlo por cortado
 GRACIA = 10              # segundos de espera al cerrarse la ultima pagina
 ESPERAS = (1, 2, 3, 5)   # segundos entre intentos; asi la encuentra pronto al encenderla
+AL_CERRAR = ("preguntar", "reloj", "cerrar")
 REACTIVAR = 2            # segundos sin la primera medicion para volver a pedirlas
 ESTADO = 0xAAC4          # mensaje JSON con lo que muestra la pantalla de la fuente
 AVISOS = 0xAAC3          # mensaje JSON con idioma y sonido
@@ -119,8 +120,8 @@ class Fuente(threading.Thread):
         self.f_cortes = Path(carpeta) / "registro_cortes.csv"
         self.f_idioma = Path(carpeta) / "idioma.txt"    # auto, es o en
         self.idioma_elegido = self.leer_idioma()
-        self.f_bandeja = Path(carpeta) / "bandeja.txt"  # si o no; sin archivo, aun no se eligio
-        self.bandeja = None           # quedarse junto al reloj: "", si o no; None sin la app de Windows
+        self.f_bandeja = Path(carpeta) / "bandeja.txt"  # lo que hace la X; sin archivo, preguntar
+        self.bandeja = None           # uno de AL_CERRAR; None sin la app de Windows
         self.fin = threading.Event()
         self.cambio = threading.Condition()
         self.vistas, self.ultima_vista = 0, 0.0
@@ -164,20 +165,20 @@ class Fuente(threading.Thread):
         except OSError as e:
             print("No pude guardar el idioma:", e)
 
-    # --- quedarse junto al reloj ----------------------------------------------
+    # --- lo que hace la X de la ventana principal -----------------------------
     def leer_bandeja(self):
         try:
             v = self.f_bandeja.read_text(encoding="utf-8").strip()
         except (OSError, ValueError):
             v = ""
-        self.bandeja = v if v in ("si", "no") else ""
+        self.bandeja = v if v in AL_CERRAR else "preguntar"    # "si" y "no" eran de la 1.0
 
     def elegir_bandeja(self, v):
         self.bandeja = v
         try:
             self.f_bandeja.write_text(v, encoding="utf-8")
         except OSError as e:
-            print("No pude guardar si se queda junto al reloj:", e)
+            print("No pude guardar lo que hace la X:", e)
 
     # --- quien esta mirando -------------------------------------------------
     def entrar(self):
@@ -802,7 +803,7 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.fuente.elegir_idioma(ajuste[1])
             self.send_response(204)
             self.end_headers()
-        elif self.path in ("/bandeja/si", "/bandeja/no") and self.fuente.bandeja is not None and self.local():
+        elif len(ajuste) == 2 and ajuste[0] == "bandeja" and ajuste[1] in AL_CERRAR and self.fuente.bandeja is not None and self.local():
             self.fuente.elegir_bandeja(ajuste[1])
             self.send_response(204)
             self.end_headers()

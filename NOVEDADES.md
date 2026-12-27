@@ -2,6 +2,7 @@
 
 ## Novedades de la 1.0.2
 - 🔧 Encuentra la fuente aunque la enciendas después de abrir VoltDeck.
+- 🕒 El icono está siempre junto al reloj. Minimizar va a la barra de tareas y la X pregunta si cerrar o dejarlo ahí.
 - Busca más seguido y anota en `panel.log` lo que pasa con la conexión, sin direcciones.
 
 ## Qué trae VoltDeck
@@ -10,7 +11,7 @@
 - 🪟 Ventanas mínimas, siempre visibles, que pueden dejar solo los números.
 - ⚡ Unas 96 mediciones por segundo, con zoom para ver picos muy breves.
 - ↺ Botón para reiniciar cada gráfica.
-- 🕒 Al cerrarla o minimizarla puede quedarse junto al reloj y seguir midiendo.
+- 🕒 Al cerrarla puede quedarse junto al reloj y seguir midiendo.
 - 📱 QR para verla en el celular.
 
 ## Instalar

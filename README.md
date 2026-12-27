@@ -83,7 +83,7 @@ Escanea el QR y míralo en tu misma red.
 - Abre cada salida en una ventana pequeña, siempre visible, para ponerla junto a un esquemático.
 - Funciona por WiFi o por USB. Si la fuente cambia de dirección, la busca sola en la red.
 - Se abre en el celular escaneando un QR.
-- Al cerrarla o minimizarla puede quedarse junto al reloj y seguir midiendo. La primera vez te pregunta, y se cambia en Ajustes.
+- Su icono está junto al reloj mientras VoltDeck está abierto. Al cerrar con la X te pregunta si cerrarlo o dejarlo ahí midiendo, y se cambia en Ajustes. Minimizar lo deja en la barra de tareas.
 - Cambia el sonido, el reposo y la zona horaria de la fuente, y prende o apaga su WiFi y su Bluetooth por USB.
 
 **No cambia las salidas:** no envía voltaje, corriente ni encendido o apagado.
