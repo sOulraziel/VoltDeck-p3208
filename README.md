@@ -21,6 +21,21 @@ Voltaje, corriente y potencia en vivo, sin el programa de la marca.
 
 </div>
 
+## ✨ Novedades de la versión 1.0
+
+<table>
+<tr>
+<td width="33%" valign="top"><b>🌐 Español e inglés</b><br>Usa el idioma de Windows; si no es español, abre en inglés. Se cambia en Ajustes.</td>
+<td width="33%" valign="top"><b>🔌 WiFi o USB</b><br>Busca la fuente sola por los dos caminos. Sin cuentas ni internet.</td>
+<td width="33%" valign="top"><b>🪟 Solo los números</b><br>Ventanas mínimas, siempre visibles, para ver el consumo junto al esquemático.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><b>⚡ Picos que no se pierden</b><br>Unas 96 mediciones por segundo y zoom hasta un cuarto de segundo, para buscar cortos.</td>
+<td width="33%" valign="top"><b>↺ Gráficas a tu ritmo</b><br>Reinicia cada gráfica por separado, sin borrar máximos ni consumo.</td>
+<td width="33%" valign="top"><b>📱 QR para el celular</b><br>Escanéalo y mira las mediciones en tu misma red, sin instalar nada.</td>
+</tr>
+</table>
+
 <table>
 <tr>
 <td width="62%" valign="top">
@@ -77,7 +92,7 @@ Cierra el programa AiXun antes de usar VoltDeck.
 
 ## Descargar
 
-Baja `VoltDeck-Windows.zip` desde [Releases](../../releases), descomprime la carpeta completa y abre `VoltDeck.exe`. El programa no está firmado, así que Windows puede mostrar una advertencia al abrirlo.
+Baja `VoltDeck-1.0-windows.zip` desde [Releases](../../releases), descomprime la carpeta completa y abre `VoltDeck.exe`. El programa no está firmado, así que Windows puede mostrar una advertencia al abrirlo.
 
 ## Crear el programa
 

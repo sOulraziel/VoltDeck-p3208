@@ -17,9 +17,24 @@ Live voltage, current and power, without the manufacturer's software.
 
 [**Download for Windows**](../../releases) · [Requirements](#requirements) · [Español](README.md)
 
-<img src="capturas/en-vivo.gif" width="900" alt="VoltDeck panel reading live, switching from light to dark theme">
+<img src="capturas/en/en-vivo.gif" width="900" alt="VoltDeck panel reading live, switching from light to dark theme">
 
 </div>
+
+## ✨ What's new in version 1.0
+
+<table>
+<tr>
+<td width="33%" valign="top"><b>🌐 English and Spanish</b><br>Follows the Windows language; anything other than Spanish opens in English. Change it in Settings.</td>
+<td width="33%" valign="top"><b>🔌 WiFi or USB</b><br>Finds the supply by itself either way. No accounts, no internet.</td>
+<td width="33%" valign="top"><b>🪟 Numbers only</b><br>Tiny always-on-top windows to watch consumption next to your schematic.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><b>⚡ Spikes never get lost</b><br>About 96 readings per second and zoom down to a quarter of a second, handy for finding shorts.</td>
+<td width="33%" valign="top"><b>↺ Charts at your pace</b><br>Reset each chart on its own, keeping maximums and consumption.</td>
+<td width="33%" valign="top"><b>📱 QR for your phone</b><br>Scan it to see the readings on the same network, with nothing to install.</td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -29,15 +44,15 @@ Live voltage, current and power, without the manufacturer's software.
 
 Open any output in a tiny always-on-top window that stays out of your way.
 
-<img src="capturas/ventana-pequena.gif" width="320" alt="Small window with live voltage, current and power">
+<img src="capturas/en/ventana-pequena.gif" width="320" alt="Small window with live voltage, current and power">
 
 ### Light or dark
 
 Switch themes with one click. This image follows your GitHub theme.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="capturas/panel-oscuro.png">
-  <img src="capturas/panel-claro.png" alt="Full VoltDeck panel">
+  <source media="(prefers-color-scheme: dark)" srcset="capturas/en/panel-oscuro.png">
+  <img src="capturas/en/panel-claro.png" alt="Full VoltDeck panel">
 </picture>
 
 </td>
@@ -47,13 +62,13 @@ Switch themes with one click. This image follows your GitHub theme.
 
 Scan the QR code to view it on the same network.
 
-<img src="capturas/celular.png" width="260" alt="VoltDeck on a phone">
+<img src="capturas/en/celular.png" width="260" alt="VoltDeck on a phone">
 
 </td>
 </tr>
 </table>
 
-> Unofficial project, not affiliated with AiXun. Tested only with **one P3208 running firmware 2.20**. Screenshots use a simulated supply. The app's interface is in Spanish.
+> Unofficial project, not affiliated with AiXun. Tested only with **one P3208 running firmware 2.20**. Screenshots use a simulated supply.
 
 ## What it does
 
@@ -77,7 +92,7 @@ Close the AiXun software before using VoltDeck.
 
 ## Download
 
-Get `VoltDeck-Windows.zip` from [Releases](../../releases), unzip the whole folder and open `VoltDeck.exe`. The program is not signed, so Windows may show a warning when you open it.
+Get `VoltDeck-1.0-windows.zip` from [Releases](../../releases), unzip the whole folder and open `VoltDeck.exe`. The program is not signed, so Windows may show a warning when you open it.
 
 ## Building it
 
@@ -97,7 +112,7 @@ The result is `app\VoltDeck\VoltDeck.exe`. Distribute the whole folder, includin
 
 ## What it changes on the supply
 
-<img src="capturas/ajustes.png" width="560" alt="Supply settings in VoltDeck">
+<img src="capturas/en/ajustes.png" width="560" alt="Supply settings in VoltDeck">
 
 - While open over WiFi, it turns on the reading stream (setting `0x58`) and restores it when closed.
 - Sound, sleep time, time zone, WiFi and Bluetooth change only when you ask. Sound and sleep time can only be changed over WiFi.
