@@ -1,14 +1,22 @@
-# Crea VoltDeck.exe. Al subir una etiqueta v*, deja la descarga como borrador para revisarla.
+# Crea VoltDeck.exe. Con "borrador" deja la descarga en Releases, sin publicarla, para revisarla.
 name: Compilar
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version (por ejemplo 1.0)
+        default: "1.0"
+      borrador:
+        description: Dejar la descarga como borrador en Releases
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      ZIP: VoltDeck-${{ inputs.version }}-windows.zip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,15 +30,24 @@ jobs:
           foreach ($f in "VoltDeck.exe", "LICENSE", "EXCEPCION.txt", "AVISOS-DE-TERCEROS.txt") {
             if (-not (Test-Path "app/VoltDeck/$f")) { throw "Falta $f" }
           }
-          Compress-Archive app/VoltDeck VoltDeck-Windows.zip
-          (Get-FileHash VoltDeck-Windows.zip).Hash
+          Compress-Archive app/VoltDeck $env:ZIP
+          (Get-FileHash $env:ZIP).Hash
+      - name: Abrir el programa
+        shell: pwsh
+        run: |
+          $datos = Join-Path $env:RUNNER_TEMP datos
+          $p = Start-Process app/VoltDeck/VoltDeck.exe "--carpeta `"$datos`" --probar 12" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "No se cerro sola" }
+          $r = Get-Content "$datos/panel.log" -Raw -Encoding utf8
+          $r
+          if ($r -notmatch "PRUEBA:.*VoltDeck") { throw "La ventana no mostro el panel" }
       - uses: actions/upload-artifact@v4
         with:
-          name: VoltDeck-Windows
-          path: VoltDeck-Windows.zip
+          name: VoltDeck
+          path: ${{ env.ZIP }}
       - name: Borrador de la descarga
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: inputs.borrador
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME VoltDeck-Windows.zip --draft --title "VoltDeck $env:GITHUB_REF_NAME" --notes "Descomprime la carpeta completa y abre VoltDeck.exe. No esta firmado, asi que Windows puede mostrar una advertencia."
+        run: gh release create "v${{ inputs.version }}" $env:ZIP --draft --target $env:GITHUB_SHA --title "VoltDeck ${{ inputs.version }}" --notes-file NOVEDADES.md

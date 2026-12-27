@@ -49,6 +49,7 @@ ESTADO = 0xAAC4          # mensaje JSON con lo que muestra la pantalla de la fue
 AVISOS = 0xAAC3          # mensaje JSON con idioma y sonido
 CADA_AVISO = 5           # segundos entre consultas
 IDIOMAS = ("Chino", "Inglés", "Portugués", "Español", "Ruso")   # orden del menu de la fuente
+IDIOMAS_APP = ("auto", "es", "en")   # auto: el de Windows; si no es espanol, ingles
 CADA_ESTADO = 1.5        # segundos entre consultas; el protocolo se ve 2 s de cada 7
 # Pantallas de la fuente segun su firmware. El protocolo solo se actualiza en las de USB.
 PANTALLAS = {**dict.fromkeys(("1", "2", "3", "9", "10"), "dc"),
@@ -72,6 +73,14 @@ ZONAS = {"America/Mexico_City": "Centro de México", "America/Los_Angeles": "Los
          "America/Sao_Paulo": "São Paulo", "Etc/GMT": "Hora universal (UTC)"}
 AJUSTES["zona"] = {z.replace("/", "-"): bytes([ZONA, len(z) + 1]) + b"1" + z.encode()
                    for z in ZONAS}
+
+
+def idioma_del_sistema():
+    """"es" si Windows (o el sistema) esta en espanol; si no, "en"."""
+    if os.name == "nt":
+        import ctypes
+        return "es" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x0A else "en"
+    return "es" if os.environ.get("LC_ALL", os.environ.get("LANG", "")).startswith("es") else "en"
 
 
 class Corte(Exception):
@@ -106,6 +115,8 @@ class Fuente(threading.Thread):
         self.conecto = False
         self.f_previo = Path(carpeta) / "ajuste_por_restaurar.txt"
         self.f_cortes = Path(carpeta) / "registro_cortes.csv"
+        self.f_idioma = Path(carpeta) / "idioma.txt"    # auto, es o en
+        self.idioma_elegido = self.leer_idioma()
         self.fin = threading.Event()
         self.cambio = threading.Condition()
         self.vistas, self.ultima_vista = 0, 0.0
@@ -119,6 +130,7 @@ class Fuente(threading.Thread):
         self.historia = deque(maxlen=HISTORIA)   # (hora, V1, I1, V2, I2, V3, I3, V4, I4)
         self.total, self.reloj = 0, 0.0          # mediciones recibidas y hora de la ultima
         self.totales = [self.vacio() for _ in range(4)]
+        self.limpios = [0.0] * 4      # hora desde la que se dibuja cada canal
         self.cortes = deque(maxlen=50)
         self.corte = None
         self.buf, self.descartar = b"", True
@@ -129,6 +141,24 @@ class Fuente(threading.Thread):
         self.equipo = {}              # modelo e identificador, para la ventana de ajustes
         self.ordenes = queue.Queue()  # (ajuste, valor, aviso de que la fuente lo recibio)
         self.enviados = {}            # ultimo valor enviado de cada ajuste
+
+    # --- idioma -------------------------------------------------------------
+    def leer_idioma(self):
+        try:
+            v = self.f_idioma.read_text(encoding="utf-8").strip()
+        except (OSError, ValueError):
+            v = ""
+        return v if v in IDIOMAS_APP else "auto"
+
+    def idioma(self):
+        return idioma_del_sistema() if self.idioma_elegido == "auto" else self.idioma_elegido
+
+    def elegir_idioma(self, v):
+        self.idioma_elegido = v
+        try:
+            self.f_idioma.write_text(v, encoding="utf-8")
+        except OSError as e:
+            print("No pude guardar el idioma:", e)
 
     # --- quien esta mirando -------------------------------------------------
     def entrar(self):
@@ -247,6 +277,11 @@ class Fuente(threading.Thread):
     def reiniciar(self, canal):
         with self.cambio:
             self.totales[canal] = self.vacio()
+
+    def limpiar(self, canal):
+        """Empieza de nuevo la grafica de un canal, en todas las ventanas."""
+        with self.cambio:
+            self.limpios[canal] = round(time.time(), 3)
 
     def sumar(self, m, paso):
         for c, a in enumerate(self.totales):
@@ -636,13 +671,14 @@ class Fuente(threading.Thread):
         c = self.corte
         return {"hora": round(time.time(), 3), "estado": self.estado, "detalle": self.detalle, "version": self.version,
                 "encendida": self.encendida, "celular": self.celular, "enviando": self.f_previo.exists(),
-                "oscuro": self.oscuro, **self.etiquetas(),
+                "oscuro": self.oscuro, "idioma": self.idioma(),
+                "idioma_elegido": self.idioma_elegido, **self.etiquetas(),
                 "equipo": {**self.equipo, "ip": self.ip if self.medio == "wifi" else ""},
                 "ajustes": self.enviados, "medio": self.medio, "falta_driver": self.falta_driver,
                 "pantalla": self.pantalla,
                 "corte_desde": f"{c['inicio']:%H:%M:%S}" if c else None,
                 "totales": [[x if x is None else round(x, 4) for x in a] for a in self.totales],
-                "cortes": list(self.cortes)}
+                "limpios": list(self.limpios), "cortes": list(self.cortes)}
 
 
 class Web(http.server.BaseHTTPRequestHandler):
@@ -674,6 +710,8 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.send_error(403)
         elif self.path == "/":
             datos = (AQUI / "panel.html").read_bytes()
+            if self.local():          # el celular usa su propio idioma
+                datos = datos.replace(b'data-idioma=""', b'data-idioma="%s"' % self.fuente.idioma().encode(), 1)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(datos)))
@@ -694,7 +732,7 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        """Reinicia los totales de un canal, cambia el tema o, solo desde esta PC, un ajuste."""
+        """Reinicia los totales de un canal, cambia el tema o, solo desde esta PC, el idioma o un ajuste."""
         ajuste = self.path.split("/")[1:]
         canal = self.path.removeprefix("/reiniciar/")
         if not self.permitido():
@@ -703,8 +741,16 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.fuente.reiniciar(int(canal) - 1)
             self.send_response(204)
             self.end_headers()
+        elif self.path in ("/limpiar/1", "/limpiar/2", "/limpiar/3", "/limpiar/4"):
+            self.fuente.limpiar(int(self.path[-1]) - 1)
+            self.send_response(204)
+            self.end_headers()
         elif self.path in ("/tema/oscuro", "/tema/claro"):
             self.fuente.oscuro = self.path.endswith("oscuro")
+            self.send_response(204)
+            self.end_headers()
+        elif len(ajuste) == 2 and ajuste[0] == "idioma" and ajuste[1] in IDIOMAS_APP and self.local():
+            self.fuente.elegir_idioma(ajuste[1])
             self.send_response(204)
             self.end_headers()
         elif len(ajuste) == 3 and ajuste[0] == "ajuste" and ajuste[2] in AJUSTES.get(ajuste[1], ()):

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- VoltDeck. Copyright (C) 2026 Mario Torres (sOulraziel). GPL-3.0, ver LICENSE y EXCEPCION.txt -->
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es" data-idioma=""><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eef3f8">
 <title>VoltDeck</title>
 <style>
@@ -31,10 +31,11 @@ main{flex:1;min-height:0;display:grid;gap:14px;grid-template:repeat(3,minmax(0,1
 .viejo .t{opacity:.5}
 .cab{display:flex;align-items:center;gap:9px;flex:none}
 .uso{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--tinta2);border-radius:99px;padding:3px 10px;background:var(--suave)}
-.modo,.carga{cursor:help}.carga{font:600 13px var(--num);color:var(--rosa);white-space:nowrap}.grande .carga{font-size:16px}.mini .carga{font-size:10.5px}.t:not(.grande) .carga:not([hidden])+.uso{display:none}.t:not(.grande) .carga:not([hidden])~.abrir{margin-left:auto}.carga:not([hidden])~#mini{margin-left:auto}
+.modo,.carga{cursor:help}.carga{font:600 13px var(--num);color:var(--rosa);white-space:nowrap}.grande .carga{font-size:16px}.mini .carga{font-size:10.5px}.t:not(.grande) .carga:not([hidden])+.uso{display:none}.t:not(.grande) .carga:not([hidden])~.limpiar{margin-left:auto}.carga:not([hidden])~#mini{margin-left:auto}
 .modo{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--azul2);border-radius:6px;padding:2px 7px;box-shadow:inset 0 0 0 1.5px;flex:0 1 auto}.grande .modo{font-size:14px;padding:3px 9px}.mini .modo{font-size:10.5px;padding:1px 4px}
 .activo .uso{color:var(--tinta);background:var(--azul);font-weight:600}
 .abrir{width:26px;height:26px;border-radius:8px;color:var(--tinta2);font-size:15px;line-height:1}.t:hover .abrir{background:var(--suave);color:var(--tinta)}.abrir{display:none}.app .abrir{display:block}
+.limpiar{width:26px;height:26px;border-radius:8px;color:var(--tinta2);font-size:15px;line-height:1}.t:hover .limpiar{background:var(--suave);color:var(--tinta)}:is(.grande,.mini) .limpiar{display:none}.mini.grafico #mini .limpiar{display:block;background:none}
 .vals{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;margin-top:2px;flex:none;font-family:var(--num);font-variant-numeric:tabular-nums}
 .vals>*{cursor:inherit;color:var(--d);transition:opacity .2s}.vals>.apagado{opacity:.38}.vals small{opacity:.75;font-size:.5em;margin-left:.18em}.vals b{font-size:clamp(24px,4.4vh,34px);font-weight:600;line-height:1.15}.vals span{font-size:clamp(17px,2.8vh,21px)}
 .grande h2{font-size:18px}.grande .vals{gap:0 34px;margin-top:6px}.grande .vals b{font-size:clamp(44px,min(8.4vw,14vh),108px);line-height:1;letter-spacing:-.02em}.grande .vals span{font-size:clamp(24px,min(3.2vw,5.4vh),42px)}.grande .vals small{font-size:.42em}
@@ -54,13 +55,13 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:8px}th{te
 footer{display:flex;gap:4px 20px;align-items:center;justify-content:space-between;flex:none;font-size:13px;color:var(--tinta2)}
 #vercortes{color:var(--tinta);font-weight:600;background:var(--sup);border-radius:99px;padding:5px 14px;box-shadow:var(--sombra);white-space:nowrap}
 #esquina{position:fixed;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#a9b8c9 55% 62%,transparent 62% 75%,#a9b8c9 75% 82%,transparent 82%)}
-@media(max-width:950px){.t:not(.grande) .modo:not([hidden])~.uso{display:none}.t:not(.grande) .cab{gap:6px}.t:not(.grande) h2{white-space:nowrap}.t:not(.grande) .modo{font-size:11px;padding:2px 5px}.t:not(.grande) .carga{font-size:12px}.t:not(.grande) .modo:not([hidden])~.abrir{margin-left:auto}}
-@media(max-height:640px){.t:not(.grande) .graf{display:none}.t:not(.grande){justify-content:center}}
+@media(max-width:950px){.tot{gap:6px}.tot>div{padding-left:8px;padding-right:8px}.tot p{gap:4px}.tot b{font-size:14px}.largo{display:none}.corto{display:inline}.t:not(.grande) .modo:not([hidden])~.uso{display:none}.t:not(.grande) .cab{gap:6px}.t:not(.grande) h2{white-space:nowrap}.t:not(.grande) .modo{font-size:11px;padding:2px 5px}.t:not(.grande) .carga{font-size:12px}.t:not(.grande) .modo:not([hidden])~.limpiar{margin-left:auto}}
+@media(max-height:640px){.t:not(.grande) :is(.graf,.limpiar){display:none}.t:not(.grande) .uso{margin-left:auto}.t:not(.grande){justify-content:center}}
 @media(max-height:560px){.grande .tot{display:none}}
 @media(max-height:480px){body{gap:8px;padding:8px 14px}.grande{padding:10px 16px}.t:not(.grande){padding:6px 14px}.grande .vals{margin-top:0}.flujo{margin-top:6px}}
 @media(max-width:600px){body{padding:12px;gap:10px}header{flex-wrap:wrap}
 main{grid-template:minmax(0,1fr) repeat(3,auto)/minmax(0,1fr)}.t.t{grid-column:1;grid-row:auto}#cortes{grid-column:1;grid-row:1/5}
-.t:not(.grande){padding:11px 14px;flex-direction:row;align-items:center}.t:not(.grande) .cab{flex:1}.t:not(.grande) .vals{gap:0 10px;margin:0;flex-wrap:nowrap}.t:not(.grande) .vals b{font-size:21px}.t:not(.grande) .vals span{font-size:15px}.t:not(.grande) :is(.graf,.uso,.abrir,.carga){display:none}.chips{gap:6px}.chips button{padding:4px 10px;font-size:12px}.grande{padding:14px 16px}.tot{grid-template-columns:repeat(3,1fr);gap:6px}.tot>div{padding:4px 8px}.tot h3{margin:0}.tot p{gap:4px}.tot b{font-size:13px}.largo{display:none}.corto{display:inline}.tot>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.tot button{width:auto;margin:0 0 0 auto}.grande .vals b{font-size:clamp(44px,min(15vw,11vh),76px)}.grande .vals{gap:0 18px}
+.t:not(.grande){padding:11px 14px;flex-direction:row;align-items:center}.t:not(.grande) .cab{flex:1}.t:not(.grande) .vals{gap:0 10px;margin:0;flex-wrap:nowrap}.t:not(.grande) .vals b{font-size:21px}.t:not(.grande) .vals span{font-size:15px}.t:not(.grande) :is(.graf,.uso,.abrir,.limpiar,.carga){display:none}.chips{gap:6px}.chips button{padding:4px 10px;font-size:12px}.grande{padding:14px 16px}.tot{grid-template-columns:repeat(3,1fr);gap:6px}.tot>div{padding:4px 8px}.tot h3{margin:0}.tot p{gap:4px}.tot b{font-size:13px}.largo{display:none}.corto{display:inline}.tot>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.tot button{width:auto;margin:0 0 0 auto}.grande .vals b{font-size:clamp(44px,min(15vw,11vh),76px)}.grande .vals{gap:0 18px}
 footer{flex-wrap:wrap;font-size:12px}.grande h2{white-space:nowrap}.grande .carga:not([hidden])+.uso{display:none}}
 /* Ventana pequena de un canal, para ponerla junto a otro programa */
 .mini body{display:block;padding:0}.mini :is(header,footer,.flujo,.abrir,.chips,.tot),.mini.app #marco{display:none!important}
@@ -79,7 +80,7 @@ footer{flex-wrap:wrap;font-size:12px}.grande h2{white-space:nowrap}.grande .carg
 /* Ventana de ajustes */
 #ajustes{display:none}.ajustes #ajustes{display:flex;flex-direction:column;gap:12px}.ajustes body{padding:12px 16px 16px;box-shadow:inset 0 0 0 1px var(--borde)}.ajustes main{display:block;overflow:auto;scrollbar-width:thin}
 .ajustes :is(footer,.logo,#info,#tema,#abrirajustes,#estado,#minimizar,#maximizar,#esquina,.t){display:none!important}
-#ajustes>div{background:var(--sup);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra)}#ajustes p{margin:2px 0 0;font-size:13px;color:var(--tinta2)}#ajustes .falla{color:var(--rojo)}
+#ajustes>div:not(.lado),.lado>div{background:var(--sup);border-radius:16px;padding:14px 16px;box-shadow:var(--sombra)}.lado{display:flex;flex-direction:column;gap:12px}.lado>div:first-child{flex:1}#ajustes p{margin:2px 0 0;font-size:13px;color:var(--tinta2)}#ajustes .falla{color:var(--rojo)}
 .opciones{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--suave)}.opciones button{flex:1;padding:7px 4px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap}.opciones button:hover:enabled{background:var(--suave2)}
 .opciones [aria-pressed=true],.opciones [aria-pressed=true]:hover:enabled{background:#1f6fca;color:#fff}.opciones button:disabled{opacity:.45;cursor:default}
 @media(min-width:640px){.ajustes #ajustes{display:grid;grid-template:repeat(3,auto) 1fr/1fr 1fr}#ajustes>*{grid-column:1}#ajustes>:nth-child(4){grid-area:1/2/4/3}#ajustes>p{grid-column:1/3}}
@@ -118,6 +119,210 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:8px 0 0;font-
 <div id="avisousb" class="velo" role="dialog" aria-modal="true" aria-labelledby="tituloaviso" hidden><div class="tarjeta"><h2 id="tituloaviso">Configurar WiFi</h2><p>La fuente está conectada por USB y ya está funcionando. Si la pones en tu WiFi, podrás usarla sin cable y verla en el celular.</p><div class="fila"><button class="ancho fuerte" id="irwifi">Conectar</button><button class="ancho" id="seguirusb">Conexión USB</button></div><label id="nomas">No volver a mostrar</label></div></div>
 <footer><button id="vercortes">Sin cortes</button><span id="ajuste"></span><button id="celular" aria-label="Abrir en el celular" title="Abrir en el celular: haz clic y escanea el QR con la cámara. El celular debe estar en el mismo WiFi que esta PC, y esta aplicación debe seguir abierta." hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg></button></footer><div id="esquina" hidden></div>
 <script>
+// --- idioma. El codigo esta en espanol; en ingles cada texto se busca aqui y, si falta, sale en espanol.
+// En esta PC manda lo elegido en Ajustes o el idioma de Windows; en el celular, el del celular.
+const EN_US={
+"Abriendo":"Opening",
+"‹ Volver al panel":"‹ Back to panel",
+"Tu fuente, en la PC y el celular":"Your power supply, on PC and phone",
+"Ajustes":"Settings",
+"Minimizar":"Minimize",
+"Maximizar o restaurar":"Maximize or restore",
+"Cerrar":"Close",
+"Cortes de conexión":"Connection drops",
+"Sin cortes desde que se abrió el programa.":"No drops since the program was opened.",
+"Buscando dispositivo":"Looking for device",
+"Por WiFi y por USB":"Over WiFi and USB",
+"Falta el driver USB":"USB driver missing",
+"Hay una fuente conectada por USB, pero Windows no tiene su driver. Con internet suele instalarlo solo en un par de minutos. Si no, instálalo tú.":"A supply is connected over USB, but Windows does not have its driver. With internet access it usually installs it by itself in a couple of minutes. If not, install it yourself.",
+"Descargar el driver oficial de FTDI":"Download the official FTDI driver",
+"Para usar esta aplicación, la fuente debe tener el firmware 2.20. Se actualiza con el software de la marca.":"To use this app, the supply must have firmware 2.20. Update it with the manufacturer's software.",
+"Descargar el software de la marca":"Download the manufacturer's software",
+"Abrir en el celular":"Open on your phone",
+"Escanea el código con la cámara. El celular debe estar en el mismo WiFi que esta PC, y esta aplicación debe seguir abierta.":"Scan the code with your camera. The phone must be on the same WiFi as this PC, and this app must stay open.",
+"Código QR con la dirección del panel":"QR code with the panel address",
+"Si no abre, revisa que el Firewall de Windows permita esta aplicación en redes privadas.":"If it does not open, check that Windows Firewall allows this app on private networks.",
+"Abrir en el celular: haz clic y escanea el QR con la cámara. El celular debe estar en el mismo WiFi que esta PC, y esta aplicación debe seguir abierta.":"Open on your phone: click and scan the QR code with your camera. The phone must be on the same WiFi as this PC, and this app must stay open.",
+"Configurar WiFi":"Set up WiFi",
+"La fuente está conectada por USB y ya está funcionando. Si la pones en tu WiFi, podrás usarla sin cable y verla en el celular.":"The supply is connected over USB and already working. If you put it on your WiFi, you can use it without the cable and see it on your phone.",
+"Conectar":"Connect",
+"Conexión USB":"USB connection",
+"No volver a mostrar":"Don't show again",
+"Sin cortes":"No drops",
+"Cambiar a tema claro":"Switch to light theme",
+"Cambiar a tema oscuro":"Switch to dark theme",
+"Voltaje":"Voltage",
+"Corriente":"Current",
+"Potencia":"Power",
+"Consumo":"Consumption",
+"Tiempo medido":"Time measured",
+"Máximo":"Maximum",
+"Máx.":"Max.",
+"Mínimo":"Minimum",
+"Mín.":"Min.",
+"Carga":"Charge",
+"Energía":"Energy",
+"Reiniciar":"Reset",
+"Reiniciar gráfico":"Reset chart",
+"Sin consumo":"No load",
+"Entregando":"Delivering",
+"Todos":"All",
+"V y A":"V and A",
+"Mostrar W":"Show W",
+"Quitar W":"Hide W",
+"Mostrar u ocultar el gráfico":"Show or hide the chart",
+"Siempre visible":"Always on top",
+"Mostrar todo":"Show everything",
+"Dejar solo los números":"Numbers only",
+"Ver todo":"Show all",
+"Detenida · volver a en vivo":"Paused · back to live",
+"Tipo C":"Type C",
+"Tipo A":"Type A",
+"Batería":"Battery",
+"Salida DC":"DC output",
+"Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel":"Charge counted by the supply itself. It is separate from the one in the summary, which the panel counts",
+"Protocolo de carga que informa la fuente":"Charging protocol reported by the supply",
+"Python.NET y clr_loader":"Python.NET and clr_loader",
+"GPL-2.0 con excepción":"GPL-2.0 with exception",
+"Qué es VoltDeck":"What is VoltDeck",
+"Hecha con":"Built with",
+"Licencia GPL-3.0":"GPL-3.0 licence",
+"Acerca de":"About",
+"Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.":"Shows the live voltage, current and power of your bench power supply. Not affiliated with the manufacturers. Works with: AiXun P3208.",
+"Puedes usarla, cambiarla y compartirla. Si repartes una versión, entrega también su código con esta misma licencia. Sin garantía.":"You may use, change and share it. If you distribute a version, also provide its source code under this same licence. No warranty.",
+"Sonido de los controles":"Control sounds",
+"Lo que suena al mover los botones de la fuente.":"The sound the supply makes when you use its controls.",
+"Con sonido":"Sound on",
+"Sin sonido":"Sound off",
+"Reposo":"Sleep",
+"Tiempo sin tocar la fuente hasta que se duerme.":"Idle time before the supply goes to sleep.",
+"Zona horaria":"Time zone",
+"Para ver la hora nueva, apaga y prende la fuente. Empieza en 00:00 hasta que la toma del WiFi.":"To see the new time, turn the supply off and on. It starts at 00:00 until it gets the time over WiFi.",
+"La fuente no contestó. Prueba otra vez.":"The supply did not answer. Try again.",
+"WiFi y Bluetooth por USB":"WiFi and Bluetooth over USB",
+"Información del dispositivo":"Device information",
+"La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.":"The supply does not report its sleep time: the last one sent by the app is shown.",
+"Por USB puedes cambiar la zona horaria. La fuente solo acepta el sonido y el reposo por WiFi.":"Over USB you can change the time zone. The supply only accepts sound and sleep changes over WiFi.",
+"Conexión":"Connection",
+"Modelo":"Model",
+"Idioma de la fuente":"Supply language",
+"Identificador":"Identifier",
+"Dirección IP":"IP address",
+"Encendida hace":"On for",
+"Chino":"Chinese",
+"Inglés":"English",
+"Portugués":"Portuguese",
+"Español":"Spanish",
+"Ruso":"Russian",
+"Centro de México":"Central Mexico",
+"Los Ángeles y Tijuana":"Los Angeles and Tijuana",
+"Arizona y Sonora":"Arizona and Sonora",
+"Nueva York":"New York",
+"Centroamérica":"Central America",
+"Bogotá y Lima":"Bogota and Lima",
+"Hora universal (UTC)":"Universal time (UTC)",
+"WiFi y Bluetooth":"WiFi and Bluetooth",
+"débil":"weak",
+"regular":"fair",
+"buena":"good",
+"muy buena":"very good",
+"Actualizar":"Refresh",
+"Mostrar":"Show",
+"Ocultar":"Hide",
+"Conectar la fuente":"Connect the supply",
+"Clave, o vacío si no tiene":"Password, or empty if it has none",
+"Clave del WiFi":"WiFi password",
+"Redes":"Networks",
+"No se pudo empezar. Prueba otra vez.":"Could not start. Try again.",
+"Leyendo la fuente.":"Reading the supply.",
+"Un momento.":"One moment.",
+"Cambiando el WiFi. Puede tardar un minuto.":"Changing the WiFi. It may take a minute.",
+"Cambiando el Bluetooth.":"Changing the Bluetooth.",
+"Conecta la fuente a esta PC con el cable USB y enciéndela.":"Connect the supply to this PC with the USB cable and turn it on.",
+"Hay un aparato conectado.":"A device is connected.",
+"El WiFi está apagado. Préndelo para ver las redes y usar el panel.":"WiFi is off. Turn it on to see the networks and use the panel.",
+"El WiFi está encendido, pero la fuente no está en ninguna red.":"WiFi is on, but the supply is not on any network.",
+"Sin leer":"Not read",
+"Encendido":"On",
+"Apagado":"Off",
+"Guardada":"Saved",
+"fuera de alcance":"out of range",
+"La fuente ya tiene su clave. Escríbela solo si cambió.":"The supply already has its password. Type it only if it changed.",
+"Dejará la red que usa ahora. La PC debe estar en la misma red.":"It will leave its current network. The PC must be on the same network.",
+"Enciende la fuente. Debe estar en el mismo WiFi que esta PC o conectada por USB.":"Turn the supply on. It must be on the same WiFi as this PC or connected over USB.",
+"Conectada":"Connected",
+"Conectando con la fuente":"Connecting to the supply",
+"Buscando la fuente en tu red":"Looking for the supply on your network",
+"En espera":"Waiting",
+"Sin mediciones nuevas":"No new readings",
+"Conexión perdida, reintentando":"Connection lost, retrying",
+"No encuentro la fuente, reintentando":"Supply not found, retrying",
+"VoltDeck está cerrado":"VoltDeck is closed",
+"Conectada por USB":"Connected over USB",
+"Inicio":"Start",
+"Duración":"Duration",
+"Motivo":"Reason",
+"¿Volvió sola?":"Recovered?",
+"sí":"yes",
+"no":"no",
+"Aquí van los últimos 8. Todos quedan en registro_cortes.csv.":"These are the last 8. All of them are kept in registro_cortes.csv.",
+"No cambia las salidas. Recibe las mediciones por USB y deja de pedirlas al cerrarse.":"Does not change the outputs. It gets the readings over USB and stops asking for them when closed.",
+"No cambia las salidas. Activó el envío de mediciones y lo apaga al cerrarse.":"Does not change the outputs. It turned on the reading stream and turns it off when closed.",
+"No cambia las salidas. El envío de mediciones ya estaba activado.":"Does not change the outputs. The reading stream was already on.",
+"No cambia las salidas. Al conectar activa el envío de mediciones.":"Does not change the outputs. It turns on the reading stream when it connects.",
+"Idioma de VoltDeck":"VoltDeck language",
+"Igual que Windows":"Same as Windows",
+"la fuente cerró la conexión":"the supply closed the connection",
+"el ajuste de mediciones no volvió a su valor":"the reading setting did not go back to its value",
+"se cortó la conexión USB":"the USB connection was lost",
+"dejaron de llegar mediciones por USB":"readings stopped arriving over USB",
+"dejaron de llegar mediciones":"readings stopped arriving",
+"no encuentro la fuente en la red":"the supply was not found on the network",
+"La fuente no admite ese nombre de red.":"The supply does not support that network name.",
+"La fuente no admite claves con punto y coma.":"The supply does not support passwords with a semicolon.",
+"La clave de un WiFi tiene entre 8 y 63 caracteres.":"A WiFi password has between 8 and 63 characters.",
+"Otro programa está usando el USB de la fuente. Cierra AiXun y prueba otra vez.":"Another program is using the supply's USB port. Close AiXun and try again.",
+"Lo que está conectado no contestó como la fuente. Revisa que esté encendida y que el cable sea de datos.":"The connected device did not answer like the supply. Check that it is on and that the cable carries data.",
+"La fuente no confirmó el cambio. Mira cómo quedó en su pantalla.":"The supply did not confirm the change. Check its screen.",
+"La fuente ya no tiene guardada esa red. Escribe la clave.":"The supply no longer has that network saved. Type the password.",
+"La fuente no pudo entrar a esa red. Revisa la clave y que sea de 2.4 GHz.":"The supply could not join that network. Check the password and that it is a 2.4 GHz network.",
+"El panel está usando el USB. Prueba otra vez.":"The panel is using the USB port. Try again.",
+"No veo la fuente por USB. Conecta el cable y revisa que esté encendida.":"The supply is not visible over USB. Connect the cable and check that it is on.",
+"Hay más de un aparato de este tipo por USB. Deja solo la fuente.":"There is more than one device of this kind on USB. Leave only the supply.",
+"El WiFi está encendido, pero la fuente no entró a su red.":"WiFi is on, but the supply did not join its network.",
+"Se cortó la conexión USB. Revisa el cable y prueba otra vez.":"The USB connection was lost. Check the cable and try again.",
+"CV: la fuente mantiene el voltaje. Es el modo elegido en ella.":"CV: the supply keeps the voltage constant. It is the mode selected on it.",
+"CC: la fuente limita la corriente. Es el modo elegido en ella.":"CC: the supply limits the current. It is the mode selected on it.",
+"Quick Charge 2.0, de Qualcomm: voltajes fijos, como 5, 9 o 12 V":"Quick Charge 2.0, by Qualcomm: fixed voltages, such as 5, 9 or 12 V",
+"Quick Charge 3.0, de Qualcomm: ajusta el voltaje en pasos de 0.2 V":"Quick Charge 3.0, by Qualcomm: adjusts the voltage in 0.2 V steps",
+"Quick Charge 3+, de Qualcomm: ajusta el voltaje en pasos de 0.02 V":"Quick Charge 3+, by Qualcomm: adjusts the voltage in 0.02 V steps",
+"Pump Express 1.0, de MediaTek":"Pump Express 1.0, by MediaTek",
+"Pump Express 1.1, de MediaTek":"Pump Express 1.1, by MediaTek",
+"Pump Express 2.0, de MediaTek":"Pump Express 2.0, by MediaTek",
+"Adaptive Fast Charging, de Samsung":"Adaptive Fast Charging, by Samsung",
+"Carga rápida FCP, de Huawei y Honor":"FCP fast charging, by Huawei and Honor",
+"Carga rápida SCP, de Huawei y Honor, con más corriente que FCP":"SCP fast charging, by Huawei and Honor, with more current than FCP",
+"VOOC 1.0, de OPPO: poco voltaje y mucha corriente":"VOOC 1.0, by OPPO: low voltage and high current",
+"VOOC 4.0, de OPPO: poco voltaje y mucha corriente":"VOOC 4.0, by OPPO: low voltage and high current",
+"SuperVOOC 2.0, de OPPO":"SuperVOOC 2.0, by OPPO",
+"Carga rápida de Spreadtrum (Unisoc)":"Spreadtrum (Unisoc) fast charging",
+"Carga rápida de Infinix, TECNO e itel":"Infinix, TECNO and itel fast charging",
+"UFCS: carga rápida común de Huawei, OPPO, vivo y Xiaomi":"UFCS: common fast charging from Huawei, OPPO, vivo and Xiaomi",
+"USB Power Delivery, el estándar de carga de USB-C (versión 2.0)":"USB Power Delivery, the USB-C charging standard (version 2.0)",
+"USB Power Delivery, el estándar de carga de USB-C (versión 3.0)":"USB Power Delivery, the USB-C charging standard (version 3.0)",
+"USB Power Delivery, el estándar de carga de USB-C, con 5 V fijos":"USB Power Delivery, the USB-C charging standard, with fixed 5 V",
+"USB Power Delivery, el estándar de carga de USB-C, con voltaje fijo":"USB Power Delivery, the USB-C charging standard, with a fixed voltage",
+"USB Power Delivery, el estándar de carga de USB-C, con un voltaje fijo alto (HV)":"USB Power Delivery, the USB-C charging standard, with a high fixed voltage (HV)",
+"USB Power Delivery, el estándar de carga de USB-C. PPS: el equipo ajusta el voltaje en pasos de 0.02 V":"USB Power Delivery, the USB-C charging standard. PPS: the device adjusts the voltage in 0.02 V steps",
+"USB Power Delivery, el estándar de carga de USB-C. AVS: voltaje ajustable en pasos de 0.1 V":"USB Power Delivery, the USB-C charging standard. AVS: adjustable voltage in 0.1 V steps",
+"USB Power Delivery, el estándar de carga de USB-C. EPR: rango extendido, pensado para 28, 36 o 48 V. HV: voltaje alto. El voltaje real es el que marca el panel":"USB Power Delivery, the USB-C charging standard. EPR: extended range, meant for 28, 36 or 48 V. HV: high voltage. The actual voltage is the one shown on the panel"};
+const DE_PC=document.documentElement.dataset.idioma,INGLES=(DE_PC||(/^es\b/i.test(navigator.language)?'es':'en'))==='en';
+const L=(es,en)=>INGLES?en:es,tr=x=>INGLES&&Object.hasOwn(EN_US,x)?EN_US[x]:x;
+// Mensajes del programa que llevan un dato dentro.
+const trMsg=x=>INGLES&&x?tr(x).replace(/^el equipo en (\S+) no es la P3208$/,'the device at $1 is not the P3208').replace(/^la fuente no contestó a (\S+)$/,'the supply did not answer $1').replace(/^red: /,'network: '):x;
+if(INGLES){document.documentElement.lang='en';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n;n=w.nextNode();){const x=n.data.trim();if(x&&n.parentNode.tagName!=='SCRIPT'&&tr(x)!==x)n.data=n.data.replace(x,()=>tr(x))}
+  for(const e of document.querySelectorAll('[title],[aria-label]'))for(const a of['title','aria-label'])if(e.hasAttribute(a))e.setAttribute(a,tr(e.getAttribute(a)))}
 const $=s=>document.querySelector(s),VENTANA=120,DATOS=[['Voltaje','V',1,3,'v'],['Corriente','A',.05,3,'a'],['Potencia','W',.1,2,'w']];  // nombre, unidad, escala minima, decimales, variable de color
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MINI=+(/^#mini-([1-4])(-va)?$/.exec(location.hash)?.[1]||0);let api=null;  // MINI: canal 1 a 4 en su ventana pequena
@@ -130,7 +335,7 @@ const CLARO={v:'#257de0',a:'#e0631b',w:'#0a9d7c',malla:'#e4eaf1',fina:'#edf1f6',
 const OSCURO={v:'#4a98f0',a:'#e8762f',w:'#1fae86',malla:'#2a3848',fina:'#223040',eje:'#475b72',cruz:'#7f93a8',sup:'#17212e',ejes:['#6db1fa','#ff9a57','#3ecfa3'],texto:'#9badc0'};
 let T=CLARO;
 function tema(oscuro){T=oscuro?OSCURO:CLARO;document.documentElement.classList.toggle('oscuro',oscuro);$('meta[name=theme-color]').content=oscuro?'#0d141d':'#eef3f8';
-  const b=$('#tema');b.textContent=oscuro?'☀':'☾';b.title=b.ariaLabel=oscuro?'Cambiar a tema claro':'Cambiar a tema oscuro'}
+  const b=$('#tema');b.textContent=oscuro?'☀':'☾';b.title=b.ariaLabel=tr(oscuro?'Cambiar a tema claro':'Cambiar a tema oscuro')}
 // Las ventanas pequenas siguen el tema de la principal, que lo avisa al programa.
 const avisarTema=()=>{if(api&&!CHICA)fetch('/tema/'+(T===OSCURO?'oscuro':'claro'),{method:'POST'})};
 tema(!CHICA&&localStorage.tema==='oscuro');
@@ -142,20 +347,21 @@ function seguir(p){if(MINI||!p)return;if(p!==pantalla){pantalla=p;elegida=false}
   if(p==='usb'){const usan=[0,1].filter(c=>ultimas?.[2+2*c]>.004);if(usan.length===1)usb=usan[0]}
   const c={dc:3,bateria:2,usb}[p];if(!elegida&&c!==grande){grande=c;ver()}}
 let grande=3;const solo=[null,null,null,null];  // canal en grande y dato aislado de cada canal
+let limpios=[0,0,0,0];  // hora desde la que se dibuja cada canal
 let hist=[],gr=[],llego=0,vivo=false,horaFuente=0;  // hist: [hora, V1, I1, ... V4, I4]
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const poner=(e,x)=>{if(e.textContent!==x)e.textContent=x};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=tr(x);return e};
+const poner=(e,x)=>{x=tr(x);if(e.textContent!==x)e.textContent=x};
 const num=(v,d)=>v.toFixed(d).replace(/^-(0\.?0*)$/,'$1'),reloj=(t,d)=>{const n=Math.round(t*100)/100;return new Date(n*1000).toLocaleTimeString('es')+(d?(n%1).toFixed(d).slice(1):'')};
 // Solo numeros: su tamano sale del alto, y el ancho es el que ocupan. Crece si hace falta, sin encoger en cada lectura.
 let razon=0;function ajustar(alto){const v=$('.t:not([hidden]) .vals'),r=v.offsetWidth/innerHeight+.5;if(alto||r>razon+.02){razon=Math.max(razon,r);alto=Math.max(26,alto||innerHeight);api?.medir(Math.ceil(alto*razon),Math.round(alto))}}
 const botones=el('div');botones.id='mini';
-function boton(titulo,dibujo,f){const b=el('button');b.title=b.ariaLabel=titulo;b.innerHTML=dibujo;b.onclick=()=>f(b);botones.append(b);return b}
+function boton(titulo,dibujo,f){const b=el('button');b.title=b.ariaLabel=tr(titulo);b.innerHTML=dibujo;b.onclick=()=>f(b);botones.append(b);return b}
 if(MINI){const icono=d=>'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
   const marcar=(b,x)=>{b.ariaPressed=x;return x};
   marcar(boton('Mostrar u ocultar el gráfico',icono('M2 13h12M2.500 10l3.500-4 3 2.500L13.500 3'),b=>{const x=marcar(b,b.ariaPressed!=='true');document.documentElement.classList.toggle('grafico',x);api?.medir(innerWidth,Math.max(72,innerHeight+(x?110:-110)))}),false);
   marcar(boton('Siempre visible',icono('M5.500 2h5M6.500 2v4.500L4 9.500h8L9.500 6.500V2M8 9.500V14'),b=>api?.fijar(marcar(b,b.ariaPressed!=='true'))),true);
   // Oculta el nombre, los botones y la grafica, y encoge la ventana hasta los numeros.
-  let alto=0,ancho=0;const flecha=(titulo,d,f)=>{const b=el('button','flecha');b.title=b.ariaLabel=titulo;b.innerHTML=icono(d);b.onclick=e=>{e.stopPropagation();f()};return b};
+  let alto=0,ancho=0;const flecha=(titulo,d,f)=>{const b=el('button','flecha');b.title=b.ariaLabel=tr(titulo);b.innerHTML=icono(d);b.onclick=e=>{e.stopPropagation();f()};return b};
   const mostrar=flecha('Mostrar todo','M4 6l4 4 4-4',()=>{document.documentElement.classList.remove('minimo');razon=0;api?.medir(ancho,alto)});mostrar.id='mostrar';document.body.append(mostrar);
   botones.ocultar=flecha('Dejar solo los números','M4 10l4-4 4 4',()=>{alto=innerHeight;ancho=innerWidth;const letra=parseFloat(getComputedStyle($('.t:not([hidden]) .vals b')).fontSize);document.documentElement.classList.add('minimo');ajustar(letra/.88)});
   boton('Cerrar',icono('M4 4l8 8M12 4l-8 8'),()=>api?.cerrar())}
@@ -167,8 +373,8 @@ const PD='USB Power Delivery, el estándar de carga de USB-C',PROTOCOLOS={CV:'CV
   'PE1.0':'Pump Express 1.0, de MediaTek','PE1.1':'Pump Express 1.1, de MediaTek','PE2.0':'Pump Express 2.0, de MediaTek',AFC:'Adaptive Fast Charging, de Samsung',FCP:'Carga rápida FCP, de Huawei y Honor',SCP:'Carga rápida SCP, de Huawei y Honor, con más corriente que FCP',
   'VOOC1.0':'VOOC 1.0, de OPPO: poco voltaje y mucha corriente','VOOC4.0':'VOOC 4.0, de OPPO: poco voltaje y mucha corriente','SupperVooc2.0':'SuperVOOC 2.0, de OPPO',SFCP:'Carga rápida de Spreadtrum (Unisoc)',TFCP:'Carga rápida de Infinix, TECNO e itel',UFCS:'UFCS: carga rápida común de Huawei, OPPO, vivo y Xiaomi'};
 function etiquetar(m){for(const t of document.querySelectorAll('.t')){const e=m.etiquetas[t.canal],q=m.cargas[t.canal];t.modo.hidden=!e;t.carga.hidden=!q;if(q)poner(t.carga,q);
-  if(e&&t.modo.textContent!==e){t.modo.textContent=e;t.modo.title=PROTOCOLOS[e]||'Protocolo de carga que informa la fuente'}}}
-function crear(nombres){
+  if(e&&t.modo.textContent!==e){t.modo.textContent=e;t.modo.title=tr(PROTOCOLOS[e]||'Protocolo de carga que informa la fuente')}}}
+function crear(nombres){nombres=nombres.map(tr);
   document.querySelectorAll('.t').forEach(t=>t.remove());gr=[];
   [3,0,1,2].forEach(c=>{
     const t=el('section','t'),cab=el('div','cab'),vals=el('div','vals'),graf=el('div','graf'),chips=el('div','chips'),g=el('div','g'),cv=el('canvas'),tip=el('div','tip');
@@ -176,20 +382,24 @@ function crear(nombres){
     // Un clic aisla ese dato; otro clic, o "Todos", vuelve a los tres.
     G.elegir=k=>{solo[c]=k===solo[c]?null:k;marcar()};
     const marcar=()=>{G.etiquetas.forEach((b,k)=>{b.ariaPressed=solo[c]===k;b.hidden=k===2&&sinW});todos.ariaPressed=solo[c]==null;poner(todos,sinW?'V y A':'Todos');
-      quitar.textContent=sinW?'Mostrar W':'Quitar W';[...vals.children].forEach((n,k)=>n.classList.toggle('apagado',solo[c]!=null&&solo[c]!==k))};
+      quitar.textContent=tr(sinW?'Mostrar W':'Quitar W');[...vals.children].forEach((n,k)=>n.classList.toggle('apagado',solo[c]!=null&&solo[c]!==k))};
     G.marcar=marcar;
-    const ab=el('button','abrir','⤢');ab.title=ab.ariaLabel='Abrir '+nombres[c]+' en una ventana pequeña';ab.onclick=e=>{e.stopPropagation();api.abrir(c,sinW)};
-    t.uso=el('span','uso','Sin consumo');t.modo=el('span','modo');t.carga=el('span','carga');t.modo.hidden=t.carga.hidden=true;t.carga.title='Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel';cab.append(el('h2','',nombres[c]),t.modo,t.carga,t.uso,ab);
-    G.etiquetas=DATOS.map(([n,u,,,col],k)=>{const b=el('button');b.style.setProperty('--d',`var(--${col})`);b.append(n);b.onclick=()=>G.elegir(k);chips.append(b);return b});
+    const ab=el('button','abrir','⤢');ab.title=ab.ariaLabel=L('Abrir '+nombres[c]+' en una ventana pequeña','Open '+nombres[c]+' in a small window');ab.onclick=e=>{e.stopPropagation();api.abrir(c,sinW)};
+    t.uso=el('span','uso','Sin consumo');t.modo=el('span','modo');t.carga=el('span','carga');t.modo.hidden=t.carga.hidden=true;t.carga.title=tr('Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel');cab.append(el('h2','',nombres[c]),t.modo,t.carga,t.uso,ab);
+    G.etiquetas=DATOS.map(([n,u,,,col],k)=>{const b=el('button');b.style.setProperty('--d',`var(--${col})`);b.append(tr(n));b.onclick=()=>G.elegir(k);chips.append(b);return b});
     const todos=el('button','','Todos');todos.onclick=()=>{solo[c]=null;marcar()};const quitar=el('button');quitar.onclick=()=>{sinW=!sinW;if(!MINI)localStorage.sinW=sinW?1:0;gr.forEach(g=>{if(sinW&&solo[g.c]===2)solo[g.c]=null;g.marcar()})};
-    G.volver=el('button','zoom');G.volver.onclick=()=>verTodo(c);G.volver.hidden=true;chips.append(todos,quitar,G.volver);
-    t.vals=DATOS.map(([n,u,,,col],k)=>{const e=el(k?'span':'b'),v=document.createTextNode('—');e.title=n;e.style.setProperty('--d',`var(--${col})`);e.append(v,el('small','',u));vals.append(e);return v});
-    const tot=el('div','tot'),cero=el('button','','Reiniciar');cero.title='Poner a cero estos datos en '+nombres[c];cero.onclick=()=>fetch('/reiniciar/'+(c+1),{method:'POST'});
+    G.volver=el('button','zoom');G.volver.onclick=()=>verTodo(c);G.volver.hidden=true;
+    // Empieza la grafica de nuevo; los maximos y el consumo tienen su propio boton. En las graficas chicas es un icono.
+    const limpiar=e=>{e.stopPropagation();verTodo(c);fetch('/limpiar/'+(c+1),{method:'POST'})},de0=el('button','de0','Reiniciar gráfico'),ico=el('button','limpiar','↺');
+    de0.title=ico.title=ico.ariaLabel=L('Borrar lo dibujado de '+nombres[c]+' y empezar de nuevo. No cambia los máximos ni el consumo.','Clear the '+nombres[c]+' chart and start again. Maximums and consumption stay the same.');de0.onclick=ico.onclick=limpiar;
+    chips.append(todos,quitar,de0,G.volver);
+    t.vals=DATOS.map(([n,u,,,col],k)=>{const e=el(k?'span':'b'),v=document.createTextNode('—');e.title=tr(n);e.style.setProperty('--d',`var(--${col})`);e.append(v,el('small','',u));vals.append(e);return v});
+    const tot=el('div','tot'),cero=el('button','','Reiniciar');cero.title=L('Poner a cero estos datos en ','Reset these figures for ')+nombres[c];cero.onclick=()=>fetch('/reiniciar/'+(c+1),{method:'POST'});
     t.tot=[];[['Voltaje','--v','Máximo Máx.','Mínimo Mín.'],['Corriente','--a','Máximo Máx.','Mínimo Mín.'],['Consumo','--w','Carga','Energía'],['Tiempo medido','','']].forEach(([n,col,...filas])=>{
       const d=el('div');if(col)d.style.setProperty('--d',`var(${col})`);d.append(el('h3','',n));filas.forEach(f=>{const q=el('p'),b=el('b','','—'),[largo,corto='']=f.split(' ');q.append(el('span','largo',largo),el('span','corto',corto),b);t.tot.push(b);d.append(q)});tot.append(d)});
     tot.lastChild.append(cero);
     t.flujo=el('div','flujo');t.flujo.append(el('i'));
-    tip.hidden=true;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',nombres[c]+': voltaje, corriente y potencia en los últimos 2 minutos, cada uno en su propia escala');
+    tip.hidden=true;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',nombres[c]+L(': voltaje, corriente y potencia en los últimos 2 minutos, cada uno en su propia escala',': voltage, current and power over the last 2 minutes, each on its own scale'));
     cv.onpointermove=e=>{G.x=e.offsetX/cv.clientWidth;G.y=e.offsetY;if(!MINI&&e.buttons===1&&t.classList.contains('grande')&&Math.abs(e.screenX-ix)>4)mover(G,e.movementX);cv.style.cursor=t.classList.contains('grande')&&(solo[c]!=null||cerca(G)!=null)?'pointer':''};
     cv.onpointerleave=cv.onblur=()=>{G.x=null};cv.onfocus=()=>{if(cv.matches(':focus-visible'))G.x??=1};
     cv.onkeydown=e=>{const d={ArrowLeft:-.01,ArrowRight:.01}[e.key];if(d){e.preventDefault();G.x=Math.min(1,Math.max(0,(G.x??1)+d))}};
@@ -201,8 +411,8 @@ function crear(nombres){
       const k=[...vals.children].findIndex(n=>n.contains(e.target));
       if(k>=0)G.elegir(k);else if(e.target===cv){if(solo[c]!=null)G.elegir(solo[c]);else{const q=cerca(G);if(q!=null)G.elegir(q)}}};
     for(const e of['pointermove','pointerout','wheel','click','dblclick','keydown'])t.addEventListener(e,()=>{G.toque=true});
-    g.append(cv,tip);graf.append(chips,g,tot);t.append(cab,vals,t.flujo,graf);marcar();
-    if(c===MINI-1){cab.append(botones);cab.firstChild.after(botones.ocultar);t.classList.add('pywebview-drag-region')}
+    g.append(cv,tip);ab.before(ico);graf.append(chips,g,tot);t.append(cab,vals,t.flujo,graf);marcar();
+    if(c===MINI-1){botones.prepend(ico);cab.append(botones);cab.firstChild.after(botones.ocultar);t.classList.add('pywebview-drag-region')}
     $('main').append(t)});ver();
 }
 function totales(l){for(const t of document.querySelectorAll('.t')){const[a,b,i,j,ah,wh,s]=l[t.canal];if(a==null){t.tot.forEach(e=>poner(e,'—'));continue}
@@ -237,7 +447,7 @@ function dibujar(G){
   const h=z.foto||hist,ks=uno!=null?[uno]:sinW?[0,1]:[0,1,2],amplio=W>400&&H>90;
   const izq=amplio?44:6,der=W-(amplio&&ks.length>1?(ks.length-1)*42+2:8),sup=amplio?22:8,inf=H-(amplio?20:6);
   const fin=z.fin??ahora(),ini=fin-z.ancho,X=t=>izq+(t-ini)/z.ancho*(der-izq),val=(m,k)=>k<2?m[1+2*G.c+k]:m[1+2*G.c]*m[2+2*G.c];
-  const desde=Math.max(0,buscar(h,ini)-1),hasta=Math.min(h.length,buscar(h,fin)+1),grano=z.ancho/(der-izq);
+  const desde=Math.max(0,buscar(h,ini)-1,buscar(h,limpios[G.c])),hasta=Math.min(h.length,buscar(h,fin)+1),grano=z.ancho/(der-izq);
   // Cada dato usa su propia escala, para que una corriente pequena se vea junto al voltaje.
   const series=DATOS.map(([,u,minimo,dec,col],k)=>{
     // Por cada pixel quedan la medicion mas baja y la mas alta: un pico corto nunca se pierde.
@@ -267,12 +477,12 @@ function dibujar(G){
       if(uno!=null){const gd=x.createLinearGradient(0,sup,0,inf);gd.addColorStop(0,s.col+'40');gd.addColorStop(1,s.col+'05');x.lineTo(X(p[p.length-1][0]),s.Y(0));x.lineTo(X(p[0][0]),s.Y(0));x.fillStyle=gd;x.fill()}}}
   x.restore();
   const punto=(m,k)=>{const s=series[k],y=s.Y(val(m,k));if(y<sup-3||y>inf+3)return;x.fillStyle=s.col;x.strokeStyle=T.sup;x.lineWidth=2;x.beginPath();x.arc(Math.min(der,X(m[0])),y,4,0,7);x.fill();x.stroke()};
-  if(vivo&&!parado&&hasta)ks.forEach(k=>punto(h[hasta-1],k));
+  if(vivo&&!parado&&hasta>desde)ks.forEach(k=>punto(h[hasta-1],k));
   G.tip.hidden=G.x==null;G.lineas=[];
   if(G.x!=null){const t=ini+(G.x*W-izq)/(der-izq)*z.ancho;let i=buscar(h,t);if(i&&(i>=h.length||t-h[i-1][0]<h[i][0]-t))i--;const m=h[i];
-    if(!m||m[0]<ini||m[0]>fin+1){G.tip.hidden=true;return}
+    if(!m||m[0]<ini||m[0]<limpios[G.c]||m[0]>fin+1){G.tip.hidden=true;return}
     const px=Math.min(der,X(m[0]));x.strokeStyle=T.cruz;x.lineWidth=1;x.beginPath();x.moveTo(px,sup);x.lineTo(px,inf);x.stroke();ks.forEach(k=>punto(m,k));
-    G.lineas=ks.map(k=>{let a=1/0,b=-1/0;for(let j=i;j>=0&&h[i][0]-h[j][0]<=4*grano;j--){const y=series[k].Y(val(h[j],k));a=Math.min(a,y);b=Math.max(b,y)}
+    G.lineas=ks.map(k=>{let a=1/0,b=-1/0;for(let j=i;j>=desde&&h[i][0]-h[j][0]<=4*grano;j--){const y=series[k].Y(val(h[j],k));a=Math.min(a,y);b=Math.max(b,y)}
       for(let j=i;j<h.length&&h[j][0]-h[i][0]<=4*grano;j++){const y=series[k].Y(val(h[j],k));a=Math.min(a,y);b=Math.max(b,y)}return{k,a,b}});
     G.tip.replaceChildren(...ks.map(k=>{const s=series[k],b=el('b','',num(val(m,k),s.dec)+' '+s.u);b.style.setProperty('--d',s.col);return b}),el('span','',reloj(m[0],z.ancho<20?2:0)));
     const a=G.tip.offsetWidth;G.tip.style.left=Math.max(0,Math.min(W-a,px+a+12>W?px-a-12:px+12))+'px'}
@@ -290,7 +500,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 You should have received a copy of the GNU General Public License along with this program (file LICENSE). If not, see https://www.gnu.org/licenses/.`;
 if(AJUSTES){
   const s=$('#acerca'),marca=el('div','marca'),logo=$('.logo').cloneNode(true),yo=el('div'),fuente=el('div'),libs=el('div'),lic=el('div'),lista=el('dl');
-  yo.append(el('h2','',ACERCA.nombre),el('p','',ACERCA.lema),el('p','','Versión '+ACERCA.version+' · '+ACERCA.autor),el('p','','GitHub: '+ACERCA.github));marca.append(logo,yo);
+  yo.append(el('h2','',ACERCA.nombre),el('p','',ACERCA.lema),el('p','',L('Versión ','Version ')+ACERCA.version+' · '+ACERCA.autor),el('p','','GitHub: '+ACERCA.github));marca.append(logo,yo);
   fuente.append(el('h2','','Qué es VoltDeck'),el('p','','Muestra en vivo el voltaje, la corriente y la potencia de tu fuente de laboratorio. Sin relación con los fabricantes. Compatible con: AiXun P3208.'));
   LIBRERIAS.forEach(([n,l])=>lista.append(el('dt','',n),el('dd','',l)));libs.append(el('h2','','Hecha con'),lista);
   lic.append(el('h2','','Licencia GPL-3.0'),el('p','','Puedes usarla, cambiarla y compartirla. Si repartes una versión, entrega también su código con esta misma licencia. Sin garantía.'),el('pre','',GPL));s.append(marca,fuente,libs,lic);
@@ -300,28 +510,31 @@ if(AJUSTES){
 const OPCIONES=[['sonido','Sonido de los controles','Lo que suena al mover los botones de la fuente.',[['si','Con sonido'],['no','Sin sonido']]],
   ['reposo','Reposo','Tiempo sin tocar la fuente hasta que se duerme.',[['60','1 min'],['300','5 min'],['600','10 min'],['1800','30 min'],['3600','1 h']]],
   ['zona','Zona horaria','Para ver la hora nueva, apaga y prende la fuente. Empieza en 00:00 hasta que la toma del WiFi.',[]]];
-const grupos=[],ficha=el('dl');
-if(AJUSTES){$('h1').textContent='Ajustes';for(const[id,titulo,texto,ops]of OPCIONES){const d=el('div'),nota=el('p','',texto),fila=id==='zona'?el('select'):el('div','opciones');
+const grupos=[],ficha=el('dl');let idiomas=null;
+if(AJUSTES){$('h1').textContent=tr('Ajustes');for(const[id,titulo,texto,ops]of OPCIONES){const d=el('div'),nota=el('p','',texto),fila=id==='zona'?el('select'):el('div','opciones');
     const enviar=async v=>{g.ocupado=true;verAjustes();let bien=false;
       try{bien=(await fetch('/ajuste/'+id+'/'+v,{method:'POST'})).ok}catch{}
-      g.ocupado=false;nota.className=bien?'':'falla';nota.textContent=bien?texto:'La fuente no contestó. Prueba otra vez.';if(bien)g.valor=v;verAjustes()},bs=ops.map(([v,n])=>{const b=el('button','',n);b.valor=v;b.onclick=()=>enviar(v);fila.append(b);return b}),g={id,bs};grupos.push(g);
-    if(id==='zona'){g.lista=fila;fila.ariaLabel=titulo;fila.onchange=()=>enviar(fila.value)}
+      g.ocupado=false;nota.className=bien?'':'falla';nota.textContent=tr(bien?texto:'La fuente no contestó. Prueba otra vez.');if(bien)g.valor=v;verAjustes()},bs=ops.map(([v,n])=>{const b=el('button','',n);b.valor=v;b.onclick=()=>enviar(v);fila.append(b);return b}),g={id,bs};grupos.push(g);
+    if(id==='zona'){g.lista=fila;fila.ariaLabel=tr(titulo);fila.onchange=()=>enviar(fila.value)}
     d.append(el('h2','',titulo),nota,fila);$('#ajustes').append(d)}
-  const d=el('div');const w=el('button','ancho','WiFi y Bluetooth por USB');w.onclick=()=>api?.wifi();d.append(el('h2','','Información del dispositivo'),ficha,w);$('#ajustes').append(d,el('p','','La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.'))}
+  const lado=el('div','lado'),d=el('div'),i=el('div'),ops=el('div','opciones');const w=el('button','ancho','WiFi y Bluetooth por USB');w.onclick=()=>api?.wifi();d.append(el('h2','','Información del dispositivo'),ficha,w);
+  // Cada idioma se escribe en su propio idioma, para encontrarlo aunque no se entienda el resto.
+  for(const[v,n]of[['auto','Igual que Windows'],['es','Español'],['en','English']]){const b=el('button');b.textContent=v==='auto'?tr(n):n;b.valor=v;b.onclick=()=>fetch('/idioma/'+v,{method:'POST'});ops.append(b)}
+  idiomas=ops;i.append(el('h2','','Idioma de VoltDeck'),ops);lado.append(d,i);$('#ajustes').append(lado,el('p','','La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.'))}
 function verLista(g,zonas){const l=g.lista,poner=(v,n)=>{const o=el('option','',n);o.value=v;l.append(o)};
   if(zonas&&!l.length)for(const[z,n]of Object.entries(zonas))poner(z.replaceAll('/','-'),n);
   l.disabled=!vivo||!!g.ocupado;if(g.ocupado||document.activeElement===l&&l.value===g.valor)return;
   if(g.valor&&![...l.options].some(o=>o.value===g.valor))poner(g.valor,g.valor.replaceAll('-','/'));l.value=g.valor||''}
 let porUsb=false;
 function verAjustes(m){if(m){porUsb=m.medio==='usb';poner($('#ajustes>p'),porUsb&&vivo?'Por USB puedes cambiar la zona horaria. La fuente solo acepta el sonido y el reposo por WiFi.':'La fuente no dice qué reposo tiene puesto: se marca el último que envió la app.')}for(const g of grupos){if(m&&!g.ocupado)g.valor=m.ajustes[g.id];if(g.lista)verLista(g,m?.zonas);for(const b of g.bs){b.disabled=!vivo||porUsb||!!g.ocupado;b.ariaPressed=b.valor===g.valor}}
-  if(!m)return;const e=m.equipo,t=m.encendida,filas=[['Conexión',$('#estado span').textContent],['Modelo',e.modelo],['Firmware',m.version],['Idioma',e.idioma],['Identificador',e.id],['Dirección IP',e.ip],['Encendida hace',t==null?'':(t>=3600?Math.floor(t/3600)+' h ':'')+Math.floor(t/60%60)+' min']].filter(f=>f[1]);
+  if(!m)return;for(const b of idiomas.children)b.ariaPressed=b.valor===m.idioma_elegido;const e=m.equipo,t=m.encendida,filas=[['Conexión',$('#estado span').textContent],['Modelo',e.modelo],['Firmware',m.version],['Idioma de la fuente',e.idioma],['Identificador',e.id],['Dirección IP',e.ip],['Encendida hace',t==null?'':(t>=3600?Math.floor(t/3600)+' h ':'')+Math.floor(t/60%60)+' min']].filter(f=>f[1]);
   const k=JSON.stringify(filas);if(ficha.k!==k){ficha.k=k;ficha.replaceChildren(...filas.flatMap(([a,b])=>[el('dt','',a),el('dd','',b)]))}}
 // --- ventana de WiFi y Bluetooth: habla con la fuente por USB. La clave solo va al programa de esta PC y no se guarda.
 let verWifi=()=>{};
-if(WIFI){$('h1').textContent='WiFi y Bluetooth';let elegida=null,visto='',w=null,pedida=false,previo='';const SENAL=['débil','débil','regular','buena','muy buena'];
+if(WIFI){$('h1').textContent=tr('WiFi y Bluetooth');let elegida=null,visto='',w=null,pedida=false,previo='';const SENAL=['débil','débil','regular','buena','muy buena'];
   const c1=el('div'),nota=el('p'),leerla=el('button','ancho','Actualizar'),c2=el('div'),lista=el('div'),c3=el('div'),clave=el('div'),campo=el('input'),ojo=el('button','','Mostrar'),conectar=el('button','ancho fuerte','Conectar la fuente'),aviso=el('p'),titulo=el('h2'),radios=[];
-  c2.id='redes';clave.id='clave';campo.type='password';campo.autocomplete='off';campo.placeholder='Clave, o vacío si no tiene';campo.maxLength=63;campo.ariaLabel='Clave del WiFi';
-  ojo.onclick=()=>{const t=campo.type==='text';campo.type=t?'password':'text';ojo.textContent=t?'Mostrar':'Ocultar'};
+  c2.id='redes';clave.id='clave';campo.type='password';campo.autocomplete='off';campo.placeholder=tr('Clave, o vacío si no tiene');campo.maxLength=63;campo.ariaLabel=tr('Clave del WiFi');
+  ojo.onclick=()=>{const t=campo.type==='text';campo.type=t?'password':'text';ojo.textContent=tr(t?'Mostrar':'Ocultar')};
   const pedir=async(que,datos)=>{if(w)w.paso='enviando';verWifi();let bien=false;try{bien=(await fetch('/wifi/'+que,{method:'POST',body:datos&&JSON.stringify(datos)})).ok}catch{}await leer();if(!bien&&w){w.falla='No se pudo empezar. Prueba otra vez.';verWifi()}};
   c1.append(el('h2','','Conexión USB'),nota);
   for(const[id,nombre]of[['wifi','WiFi'],['bluetooth','Bluetooth']]){const f=el('div','radio'),b=el('button');b.role='switch';b.ariaLabel=nombre;b.onclick=()=>pedir(id+'/'+(w[id]?'no':'si'));f.append(el('span','',nombre),b);c1.append(f);radios.push([id,b])}
@@ -333,14 +546,14 @@ if(WIFI){$('h1').textContent='WiFi y Bluetooth';let elegida=null,visto='',w=null
   verWifi=()=>{if(!w)return;const ocupado=!!w.paso&&w.paso!=='listo',listo=w.paso==='listo';
     if(w.usb===1&&!w.leida&&!pedida&&!ocupado){pedida=true;return pedir('leer')}
     nota.className=w.falla?'falla':listo?'bien':'';
-    poner(nota,w.falla||PASOS[w.paso]||(w.paso==='conectando'?'Conectando la fuente a '+w.red+'. Puede tardar un minuto.':listo?'Listo. La fuente entró a '+w.red+(vivo?' y el panel ya la encontró.':'. Esperando al panel.'):w.usb===0?'Conecta la fuente a esta PC con el cable USB y enciéndela.':!w.leida?'Hay un aparato conectado.':w.wifi===false?'El WiFi está apagado. Préndelo para ver las redes y usar el panel.':w.ip?'La fuente está en '+w.actual+', con la dirección '+w.ip+'.':'El WiFi está encendido, pero la fuente no está en ninguna red.'));
-    for(const[id,b]of radios){b.disabled=ocupado||!w.usb||w[id]==null;b.ariaChecked=!!w[id];b.title=w[id]==null?'Sin leer':w[id]?'Encendido':'Apagado'}
+    poner(nota,w.falla||PASOS[w.paso]||(w.paso==='conectando'?L('Conectando la fuente a '+w.red+'. Puede tardar un minuto.','Connecting the supply to '+w.red+'. It may take a minute.'):listo?L('Listo. La fuente entró a '+w.red+(vivo?' y el panel ya la encontró.':'. Esperando al panel.'),'Done. The supply joined '+w.red+(vivo?' and the panel has found it.':'. Waiting for the panel.')):w.usb===0?'Conecta la fuente a esta PC con el cable USB y enciéndela.':!w.leida?'Hay un aparato conectado.':w.wifi===false?'El WiFi está apagado. Préndelo para ver las redes y usar el panel.':w.ip?L('La fuente está en '+w.actual+', con la dirección '+w.ip+'.','The supply is on '+w.actual+', with address '+w.ip+'.'):'El WiFi está encendido, pero la fuente no está en ninguna red.'));
+    for(const[id,b]of radios){b.disabled=ocupado||!w.usb||w[id]==null;b.ariaChecked=!!w[id];b.title=tr(w[id]==null?'Sin leer':w[id]?'Encendido':'Apagado')}
     leerla.disabled=ocupado||!w.usb;if(listo&&previo!=='listo'||!w.usb&&!ocupado)elegida=null;previo=w.paso;
     const redes=[...w.redes.map(r=>({...r,guardada:w.guardadas.includes(r.red)})),...w.guardadas.filter(g=>!w.redes.some(r=>r.red===g)).map(g=>({red:g,guardada:true}))];
     c2.style.display=redes.length?'':'none';c3.hidden=!elegida;
     const k=JSON.stringify([redes,elegida?.red,ocupado,w.ip,w.actual]);if(k!==visto){visto=k;lista.replaceChildren(...redes.map(r=>{const b=el('button'),puesta=w.ip&&r.red===w.actual;
-      b.append(el('span','',r.red),el('span','',[puesta?'Conectada':r.guardada&&'Guardada',r.senal!=null?'señal '+SENAL[r.senal]:!puesta&&w.wifi&&'fuera de alcance'].filter(Boolean).join(' · ')));b.disabled=ocupado;if(r.red===elegida?.red)b.style.background='var(--suave2)';b.onclick=()=>{elegida=r;campo.value='';verWifi();if(!r.guardada)campo.focus()};return b}))}
-    if(elegida){poner(titulo,elegida.red);const n=campo.value.length;conectar.disabled=ocupado||n>0&&n<8;poner(aviso,(elegida.guardada?'La fuente ya tiene su clave. Escríbela solo si cambió. ':'')+'Dejará la red que usa ahora. La PC debe estar en la misma red.')}};
+      b.append(el('span','',r.red),el('span','',[puesta?'Conectada':r.guardada&&'Guardada',r.senal!=null?L('señal '+SENAL[r.senal],tr(SENAL[r.senal])+' signal'):!puesta&&w.wifi&&'fuera de alcance'].filter(Boolean).map(tr).join(' · ')));b.disabled=ocupado;if(r.red===elegida?.red)b.style.background='var(--suave2)';b.onclick=()=>{elegida=r;campo.value='';verWifi();if(!r.guardada)campo.focus()};return b}))}
+    if(elegida){poner(titulo,elegida.red);const n=campo.value.length;conectar.disabled=ocupado||n>0&&n<8;poner(aviso,(elegida.guardada?tr('La fuente ya tiene su clave. Escríbela solo si cambió.')+' ':'')+tr('Dejará la red que usa ahora. La PC debe estar en la misma red.'))}};
   const leer=async()=>{try{w=await(await fetch('/wifi')).json();verWifi()}catch{}};leer();setInterval(leer,1000)}
 // --- codigo QR de la direccion para el celular. Siempre version 3 (29 x 29), correccion M y hasta 42 letras.
 function hacerQr(texto){
@@ -374,7 +587,7 @@ const cerrarAviso=()=>{if(nomas.checked)localStorage.sinAvisoWifi='1';avisoUsb.h
 const ESTADOS={conectada:['bien','Conectada'],conectando:['aviso','Conectando con la fuente'],buscando:['aviso','Buscando la fuente en tu red'],espera:['','En espera'],pausa:['aviso','Sin mediciones nuevas'],
   cortada:['mal','Conexión perdida, reintentando'],sin_conexion:['mal','No encuentro la fuente, reintentando'],panel:['mal','VoltDeck está cerrado']};
 function estado(e,detalle,desde){const[c,t]=ESTADOS[e]||ESTADOS.conectando;$('#estado i').className=c;vivo=e==='conectada';
-  poner($('#estado span'),t+(desde?' desde las '+desde:''));$('#estado').title=detalle||'';$('main').classList.toggle('viejo',!vivo)}
+  poner($('#estado span'),tr(t)+(desde?L(' desde las ',' since ')+desde:''));$('#estado').title=trMsg(detalle)||'';$('main').classList.toggle('viejo',!vivo)}
 let ultimas=null;   // promedio de lo que llego en el ultimo envio, para los numeros
 function valores(){const u=ultimas;
   for(const t of document.querySelectorAll('.t')){const usa=vivo&&u&&u[2+2*t.canal]>.004;t.classList.toggle('activo',!!usa);poner(t.uso,MINI?$('#estado span').textContent.split(',')[0]:usa?'Entregando':'Sin consumo');if(!u)continue;
@@ -383,18 +596,19 @@ function valores(){const u=ultimas;
 let vistos='';
 function cortes(l){const k=l.length&&JSON.stringify(l[0])+l.length;if(!k||k===vistos)return;vistos=k;const d=$('#lista'),t=el('table'),f=el('tr');
   ['Inicio','Duración','Motivo','¿Volvió sola?'].forEach(x=>f.append(el('th','',x)));t.append(f);
-  l.slice(0,8).forEach(c=>{const r=el('tr');[c.inicio,c.segundos+' s',c.motivo,c.recuperado].forEach(x=>r.append(el('td','',x)));t.append(r)});d.replaceChildren(t);if(l.length>8)d.append('Aquí van los últimos 8. Todos quedan en registro_cortes.csv.');
-  poner($('#vercortes'),l.length+(l.length>1?' cortes':' corte')+' de conexión')}
+  l.slice(0,8).forEach(c=>{const r=el('tr');[c.inicio,c.segundos+' s',trMsg(c.motivo),c.recuperado].forEach(x=>r.append(el('td','',x)));t.append(r)});d.replaceChildren(t);if(l.length>8)d.append(tr('Aquí van los últimos 8. Todos quedan en registro_cortes.csv.'));
+  poner($('#vercortes'),l.length+L((l.length>1?' cortes':' corte')+' de conexión',l.length>1?' connection drops':' connection drop'))}
 new EventSource('/datos').onmessage=e=>{const m=JSON.parse(e.data);llego=Date.now();
+  if(DE_PC&&m.idioma!==DE_PC){location.reload();return}   // se cambio el idioma en Ajustes
   if(CHICA&&m.oscuro!==(T===OSCURO))tema(m.oscuro);
   if(m.nombres){crear(m.nombres);hist=[]}
-  const n=m.mediciones;horaFuente=m.hora;
+  const n=m.mediciones;horaFuente=m.hora;limpios=m.limpios;
   if(n.length){for(const x of n)hist.push(x);const a=buscar(hist,m.hora-VENTANA-3);if(a>500)hist.splice(0,a);
     const f=n.slice(-20);ultimas=f[0].map((_,k)=>f.reduce((s,x)=>s+x[k],0)/f.length)}
   // Conectada pero sin datos recientes: avisar en vez de dejar un numero viejo como actual.
   const viejo=hist.length&&m.hora-hist[hist.length-1][0]>1.5;
   estado(m.estado==='conectada'&&viejo?'pausa':m.estado,m.detalle,m.corte_desde);cortes(m.cortes);valores();if(razon)ajustar();seguir(m.pantalla);totales(m.totales);etiquetar(m);inicioApp(m);if(AJUSTES)verAjustes(m);if(vivo&&m.medio==='usb')poner($('#estado span'),'Conectada por USB');
-  poner($('#info'),[m.version&&'Firmware '+m.version,m.encendida!=null&&'encendida hace '+Math.floor(m.encendida/60)+' min'].filter(Boolean).join(' · ')||ACERCA.lema);
+  poner($('#info'),[m.version&&'Firmware '+m.version,m.encendida!=null&&L('encendida hace ','on for ')+Math.floor(m.encendida/60)+' min'].filter(Boolean).join(' · ')||ACERCA.lema);
   movil=m.celular;$('#celular').hidden=!movil||!['localhost','127.0.0.1'].includes(location.hostname);if(!$('#qr').hidden)verQr();
   poner($('#ajuste'),m.medio==='usb'&&vivo?'No cambia las salidas. Recibe las mediciones por USB y deja de pedirlas al cerrarse.':m.enviando?'No cambia las salidas. Activó el envío de mediciones y lo apaga al cerrarse.':m.estado==='conectada'?'No cambia las salidas. El envío de mediciones ya estaba activado.':'No cambia las salidas. Al conectar activa el envío de mediciones.')};
 const inicio=()=>{if(location.hash)location.hash=''};

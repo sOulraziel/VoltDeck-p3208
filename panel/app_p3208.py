@@ -28,6 +28,17 @@ PAGINAS = {"marca": "https://www.aixuntech.com/download/",
            "driver": "https://ftdichip.com/drivers/vcp-drivers/"}
 
 
+TITULOS = {"Tipo C": "Type C", "Tipo A": "Type A", "Batería": "Battery", "Salida DC": "DC output",
+           "Ajustes": "Settings", "WiFi y Bluetooth": "WiFi and Bluetooth"}
+
+
+def titulo(texto):
+    """Nombre de una ventana en el idioma de la app."""
+    fuente = panel.Web.fuente
+    ingles = (fuente.idioma() if fuente else panel.idioma_del_sistema()) == "en"
+    return TITULOS.get(texto, texto) if ingles else texto
+
+
 def aviso(texto):
     print(texto)
     if os.name == "nt":
@@ -99,7 +110,7 @@ class Marco:
             mini = Marco(self._puerto)
             # 127.0.0.1 y no localhost: el navegador limita las conexiones por nombre.
             v = mini._ventana = webview.create_window(
-                panel.NOMBRES[canal], f"http://127.0.0.1:{self._puerto}/#mini-{canal + 1}" + "-va" * bool(sin_w),
+                titulo(panel.NOMBRES[canal]), f"http://127.0.0.1:{self._puerto}/#mini-{canal + 1}" + "-va" * bool(sin_w),
                 js_api=mini, width=320, height=84, min_size=(90, 26), frameless=True,
                 easy_drag=False, on_top=True, x=int((ax + aan) / escala) - 340,
                 y=int(ay / escala) + 20 + 94 * len(self._minis.keys() - {"ajustes", "wifi"}))
@@ -118,7 +129,7 @@ class Marco:
     def wifi(self):
         self._sobre("wifi", "WiFi y Bluetooth", 440, 680)
 
-    def _sobre(self, cual, titulo, ancho_v, alto_v):
+    def _sobre(self, cual, nombre, ancho_v, alto_v):
         """Abre una ventana sobre esta, o trae la que ya hay."""
         with self._turno:
             if cual in self._minis:
@@ -130,7 +141,7 @@ class Marco:
             otra = Marco(self._puerto)
             otra._minis, otra._turno = self._minis, self._turno   # se cierran con el panel
             v = otra._ventana = webview.create_window(
-                titulo, f"http://127.0.0.1:{self._puerto}/#{cual}", js_api=otra,
+                titulo(nombre), f"http://127.0.0.1:{self._puerto}/#{cual}", js_api=otra,
                 width=ancho_v, height=alto_v, min_size=(380, 420), frameless=True, easy_drag=False,
                 x=int((x + ancho / 2) / escala) - ancho_v // 2,
                 y=int((y + alto / 2) / escala) - alto_v // 2)
@@ -213,8 +224,9 @@ def main():
                       private_mode=False,       # recuerda si se quito W de la grafica
                       storage_path=str(args.carpeta / "ventana"))
     except Exception as e:
-        aviso("No se pudo abrir la ventana. Puede faltar Microsoft Edge WebView2 Runtime.\n"
-              f"\n{e}")
+        aviso(("No se pudo abrir la ventana. Puede faltar Microsoft Edge WebView2 Runtime."
+               if panel.idioma_del_sistema() == "es" else
+               "The window could not be opened. Microsoft Edge WebView2 Runtime may be missing.") + f"\n\n{e}")
     finally:
         if fuente:
             fuente.detener()          # deja el ajuste de la fuente como estaba
