@@ -34,6 +34,11 @@ Live voltage, current and power, without the manufacturer's software.
 <td width="33%" valign="top"><b>↺ Charts at your pace</b><br>Reset each chart on its own, keeping maximums and consumption.</td>
 <td width="33%" valign="top"><b>📱 QR for your phone</b><br>Scan it to see the readings on the same network, with nothing to install.</td>
 </tr>
+<tr>
+<td valign="top"><b>🕒 Next to the clock</b><br>Close the window and it keeps measuring. Its icon lets you open it, see the properties or exit.</td>
+<td valign="top"><b>🏷️ CC, CV and protocol</b><br>Shows the mode and the charging protocol, explained when you hover over them.</td>
+<td valign="top"><b>🌗 Light and dark</b><br>Switch themes with one click, small windows included.</td>
+</tr>
 </table>
 
 <table>

@@ -6,6 +6,7 @@
 - 🪟 Ventanas mínimas, siempre visibles, que pueden dejar solo los números.
 - ⚡ Unas 96 mediciones por segundo, con zoom para ver picos muy breves.
 - ↺ Botón para reiniciar cada gráfica.
+- 🕒 Al cerrarla o minimizarla puede quedarse junto al reloj y seguir midiendo.
 - 📱 QR para verla en el celular.
 
 ## Instalar

@@ -117,6 +117,8 @@ class Fuente(threading.Thread):
         self.f_cortes = Path(carpeta) / "registro_cortes.csv"
         self.f_idioma = Path(carpeta) / "idioma.txt"    # auto, es o en
         self.idioma_elegido = self.leer_idioma()
+        self.f_bandeja = Path(carpeta) / "bandeja.txt"  # si o no; sin archivo, aun no se eligio
+        self.bandeja = None           # quedarse junto al reloj: "", si o no; None sin la app de Windows
         self.fin = threading.Event()
         self.cambio = threading.Condition()
         self.vistas, self.ultima_vista = 0, 0.0
@@ -159,6 +161,21 @@ class Fuente(threading.Thread):
             self.f_idioma.write_text(v, encoding="utf-8")
         except OSError as e:
             print("No pude guardar el idioma:", e)
+
+    # --- quedarse junto al reloj ----------------------------------------------
+    def leer_bandeja(self):
+        try:
+            v = self.f_bandeja.read_text(encoding="utf-8").strip()
+        except (OSError, ValueError):
+            v = ""
+        self.bandeja = v if v in ("si", "no") else ""
+
+    def elegir_bandeja(self, v):
+        self.bandeja = v
+        try:
+            self.f_bandeja.write_text(v, encoding="utf-8")
+        except OSError as e:
+            print("No pude guardar si se queda junto al reloj:", e)
 
     # --- quien esta mirando -------------------------------------------------
     def entrar(self):
@@ -672,7 +689,7 @@ class Fuente(threading.Thread):
         return {"hora": round(time.time(), 3), "estado": self.estado, "detalle": self.detalle, "version": self.version,
                 "encendida": self.encendida, "celular": self.celular, "enviando": self.f_previo.exists(),
                 "oscuro": self.oscuro, "idioma": self.idioma(),
-                "idioma_elegido": self.idioma_elegido, **self.etiquetas(),
+                "idioma_elegido": self.idioma_elegido, "bandeja": self.bandeja, **self.etiquetas(),
                 "equipo": {**self.equipo, "ip": self.ip if self.medio == "wifi" else ""},
                 "ajustes": self.enviados, "medio": self.medio, "falta_driver": self.falta_driver,
                 "pantalla": self.pantalla,
@@ -683,6 +700,7 @@ class Fuente(threading.Thread):
 
 class Web(http.server.BaseHTTPRequestHandler):
     fuente = None
+    mostrar = None                    # trae la ventana al frente; solo en la app de Windows
     asistente = None                  # configura el WiFi por USB; solo en la app de Windows
     protocol_version = "HTTP/1.1"
     timeout = 10
@@ -751,6 +769,14 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.end_headers()
         elif len(ajuste) == 2 and ajuste[0] == "idioma" and ajuste[1] in IDIOMAS_APP and self.local():
             self.fuente.elegir_idioma(ajuste[1])
+            self.send_response(204)
+            self.end_headers()
+        elif self.path in ("/bandeja/si", "/bandeja/no") and self.fuente.bandeja is not None and self.local():
+            self.fuente.elegir_bandeja(ajuste[1])
+            self.send_response(204)
+            self.end_headers()
+        elif self.path == "/mostrar" and self.mostrar and self.local():
+            self.mostrar()
             self.send_response(204)
             self.end_headers()
         elif len(ajuste) == 3 and ajuste[0] == "ajuste" and ajuste[2] in AJUSTES.get(ajuste[1], ()):

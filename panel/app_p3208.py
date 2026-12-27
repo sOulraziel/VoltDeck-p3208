@@ -14,6 +14,7 @@ import os
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -29,7 +30,8 @@ PAGINAS = {"marca": "https://www.aixuntech.com/download/",
 
 
 TITULOS = {"Tipo C": "Type C", "Tipo A": "Type A", "Batería": "Battery", "Salida DC": "DC output",
-           "Ajustes": "Settings", "WiFi y Bluetooth": "WiFi and Bluetooth"}
+           "Ajustes": "Settings", "WiFi y Bluetooth": "WiFi and Bluetooth",
+           "Abrir": "Open", "Propiedades": "Properties", "Salir": "Exit"}
 
 
 def titulo(texto):
@@ -121,7 +123,7 @@ class Marco:
             mini._redondear()
 
     def ajustes(self):
-        self._sobre("ajustes", "Ajustes", 800, 530)
+        self._sobre("ajustes", "Ajustes", 800, 640)
 
     def descargas(self, cual):
         webbrowser.open(PAGINAS[cual])   # en el navegador de siempre, no dentro de la app
@@ -161,11 +163,120 @@ class Marco:
             v.destroy()
 
 
-def probar(ventana, segundos):
+class Principal(Marco):
+    """La ventana principal: al cerrarla o minimizarla puede quedarse junto al reloj.
+
+    Las ventanas pequenas no cambian. Desde el icono se abre, se ven los ajustes o se sale.
+    """
+    def __init__(self, puerto, fuente):
+        super().__init__(puerto)
+        self._fuente = fuente         # None si solo muestra un panel que ya estaba abierto
+        self._icono = None
+        self._saliendo = False
+
+    def minimizar(self):
+        self._apartar("minimizar")
+
+    def cerrar(self):
+        self._apartar("cerrar")
+
+    def decidir(self, si, que):
+        """Respuesta a la pregunta de la primera vez."""
+        self._fuente.elegir_bandeja("si" if si else "no")
+        self._apartar(que)
+
+    def _apartar(self, que):
+        elegido = self._fuente.bandeja if self._fuente else "no"
+        try:
+            if elegido == "si":
+                self._esconder()
+                return
+            # Si la pagina no puede preguntar, se hace lo normal.
+            if elegido == "" and self._ventana.evaluate_js(f"preguntarBandeja('{que}')"):
+                return
+        except Exception as e:
+            print("No pude dejarla junto al reloj:", e)
+        if que == "minimizar":
+            self._ventana.minimize()
+        else:
+            self._salir()
+
+    def _al_cerrar(self):
+        """Cierre pedido por Windows o por la barra de tareas. False lo cancela."""
+        apagando = ctypes.windll.user32.GetSystemMetrics(0x2000)
+        if self._saliendo or apagando or not self._fuente or self._fuente.bandeja == "no":
+            self._quitar_icono()
+            return True
+        threading.Thread(target=self._apartar, args=("cerrar",), daemon=True).start()
+        return False
+
+    def _en_ventana(self, f):         # los controles de Windows solo se tocan desde su hilo
+        from System import Func, Type
+        self._ventana.native.Invoke(Func[Type](f))
+
+    def _esconder(self):
+        self._en_ventana(self._poner_icono)
+        self._ventana.hide()
+
+    def _poner_icono(self):
+        from System.Windows.Forms import ContextMenuStrip, MouseButtons, NotifyIcon, ToolStripMenuItem
+        if not self._icono:
+            menu, icono = ContextMenuStrip(), NotifyIcon()
+            for nombre, f in (("Abrir", self._abrir), ("Propiedades", self.ajustes), ("Salir", self._salir)):
+                opcion = ToolStripMenuItem(titulo(nombre))
+                opcion.Name = nombre
+                opcion.Click += lambda *_, f=f: threading.Thread(target=f, daemon=True).start()
+                menu.Items.Add(opcion)
+
+            def traducir(*_):         # el idioma pudo cambiar desde que se creo
+                for opcion in menu.Items:
+                    opcion.Text = titulo(opcion.Name)
+
+            def pulsar(_, e):
+                if e.Button == MouseButtons.Left:
+                    threading.Thread(target=self._abrir, daemon=True).start()
+
+            menu.Opening += traducir
+            icono.MouseClick += pulsar
+            icono.Icon, icono.Text, icono.ContextMenuStrip = self._ventana.native.Icon, TITULO, menu
+            self._icono = icono
+        self._icono.Visible = True
+
+    def _quitar_icono(self):
+        if self._icono:
+            self._icono.Visible = False
+            self._icono.Dispose()
+            self._icono = None
+
+    def _abrir(self):
+        self._ventana.show()
+        self._ventana.restore()
+        ctypes.windll.user32.SetForegroundWindow(self._medidas()[0])
+        if self._icono:
+            self._en_ventana(lambda: setattr(self._icono, "Visible", False))
+
+    def _salir(self):
+        self._saliendo = True
+        self._ventana.destroy()
+
+
+def ya_abierta(puerto):
+    """Si VoltDeck ya esta abierto, aunque sea junto al reloj, trae su ventana al frente."""
+    if os.name == "nt":
+        ctypes.windll.user32.AllowSetForegroundWindow(w.DWORD(-1))
+    try:
+        r = urllib.request.Request(f"http://127.0.0.1:{puerto}/mostrar", method="POST")
+        with urllib.request.urlopen(r, timeout=3) as q:
+            return q.status == 204
+    except OSError:
+        return False
+
+
+def probar(ventana, segundos, marco):
     """Prueba automatica: anota lo que muestra la ventana y la cierra."""
     time.sleep(segundos)
     print("PRUEBA:", ventana.evaluate_js("document.body.innerText"))
-    ventana.destroy()
+    marco._salir()
 
 
 def carpeta_de_datos():
@@ -194,7 +305,9 @@ def main():
     try:
         web = panel.Servidor(("0.0.0.0", args.puerto), panel.Web)
     except OSError:
-        web = None                    # ya hay un panel abierto: solo mostrarlo
+        if ya_abierta(args.puerto):
+            return
+        web = None                    # hay un panel abierto sin la app: solo mostrarlo
     if web:
         # La app no tiene consola: los mensajes van a un archivo.
         sys.stdout = sys.stderr = open(args.carpeta / "panel.log", "w",
@@ -210,16 +323,20 @@ def main():
         threading.Thread(target=web.serve_forever, daemon=True).start()
         fuente.start()
 
-    marco = Marco(args.puerto)
+    marco = Principal(args.puerto, fuente)
+    if fuente and os.name == "nt":
+        fuente.leer_bandeja()
+        panel.Web.mostrar = staticmethod(lambda: threading.Thread(target=marco._abrir, daemon=True).start())
     ventana = marco._ventana = webview.create_window(
         TITULO, f"http://localhost:{args.puerto}/", js_api=marco, width=1200, height=760,
         min_size=(720, 460), frameless=True, easy_drag=False)
     if os.name == "nt":
         ventana.events.shown += marco._al_abrir
+        ventana.events.closing += marco._al_cerrar
     ventana.events.closed += marco._cerrar_minis
     try:
         webview.start(probar if args.probar else None,
-                      (ventana, args.probar) if args.probar else None,
+                      (ventana, args.probar, marco) if args.probar else None,
                       gui="edgechromium" if os.name == "nt" else None,
                       private_mode=False,       # recuerda si se quito W de la grafica
                       storage_path=str(args.carpeta / "ventana"))

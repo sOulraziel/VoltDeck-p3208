@@ -34,6 +34,11 @@ Voltaje, corriente y potencia en vivo, sin el programa de la marca.
 <td width="33%" valign="top"><b>↺ Gráficas a tu ritmo</b><br>Reinicia cada gráfica por separado, sin borrar máximos ni consumo.</td>
 <td width="33%" valign="top"><b>📱 QR para el celular</b><br>Escanéalo y mira las mediciones en tu misma red, sin instalar nada.</td>
 </tr>
+<tr>
+<td valign="top"><b>🕒 Junto al reloj</b><br>Cierra la ventana y sigue midiendo. Desde su icono la abres, ves las propiedades o sales.</td>
+<td valign="top"><b>🏷️ CC, CV y protocolo</b><br>Muestra el modo y el protocolo de carga, con una explicación al pasar el mouse.</td>
+<td valign="top"><b>🌗 Claro y oscuro</b><br>Cambia el tema con un clic, también en las ventanas pequeñas.</td>
+</tr>
 </table>
 
 <table>
@@ -77,6 +82,7 @@ Escanea el QR y míralo en tu misma red.
 - Abre cada salida en una ventana pequeña, siempre visible, para ponerla junto a un esquemático.
 - Funciona por WiFi o por USB. Si la fuente cambia de dirección, la busca sola en la red.
 - Se abre en el celular escaneando un QR.
+- Al cerrarla o minimizarla puede quedarse junto al reloj y seguir midiendo. La primera vez te pregunta, y se cambia en Ajustes.
 - Cambia el sonido, el reposo y la zona horaria de la fuente, y prende o apaga su WiFi y su Bluetooth por USB.
 
 **No cambia las salidas:** no envía voltaje, corriente ni encendido o apagado.
