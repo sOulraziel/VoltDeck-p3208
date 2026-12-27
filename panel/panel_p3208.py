@@ -45,7 +45,7 @@ RITMO = 96               # mediciones por segundo que manda la fuente
 HISTORIA = RITMO * 125   # mediciones guardadas (algo mas de 2 minutos)
 SIN_DATOS = 5            # segundos sin mediciones para darlo por cortado
 GRACIA = 10              # segundos de espera al cerrarse la ultima pagina
-ESPERAS = (1, 2, 3, 5)   # segundos entre intentos; asi la encuentra pronto al encenderla
+ESPERAS = (1, 2)   # segundos entre intentos; asi la encuentra pronto al encenderla
 AL_CERRAR = ("preguntar", "reloj", "cerrar")
 REACTIVAR = 2            # segundos sin la primera medicion para volver a pedirlas
 ESTADO = 0xAAC4          # mensaje JSON con lo que muestra la pantalla de la fuente
@@ -412,7 +412,7 @@ class Fuente(threading.Thread):
         raise Corte(f"la fuente no contestó a 0x{tipo:04X}")
 
     def conectar(self):
-        s = socket.create_connection((self.ip, p.PUERTO), timeout=2 if self.puerto_usb() else 5)
+        s = socket.create_connection((self.ip, p.PUERTO), timeout=2 if self.puerto_usb() else 3)
         s.settimeout(5)
         self.buf, self.descartar = b"", True
         try:
