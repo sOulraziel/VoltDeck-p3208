@@ -1,12 +1,57 @@
+<div align="center">
+
+<img src="capturas/logo.svg" width="84" alt="">
+
 # VoltDeck
 
-Tu fuente de laboratorio, en la PC y el celular. Muestra en vivo voltaje, corriente y potencia, sin el programa de la marca.
+**Tu fuente de laboratorio, en la PC y el celular**
 
-Compatible con: AiXun P3208.
+Voltaje, corriente y potencia en vivo, sin el programa de la marca.
 
-[English](README.en.md)
+<p>
+  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-1f7ae0">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-1f7ae0">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/Licencia-GPL--3.0-16a07a"></a>
+  <img alt="AiXun P3208" src="https://img.shields.io/badge/Compatible%20con-AiXun%20P3208-e2661a">
+</p>
 
-![Panel de VoltDeck](capturas/panel-claro.png)
+[**Descargar para Windows**](../../releases) · [Qué necesitas](#qué-necesitas) · [English](README.en.md)
+
+<img src="capturas/en-vivo.gif" width="900" alt="Panel de VoltDeck midiendo en vivo, con cambio de tema claro a oscuro">
+
+</div>
+
+<table>
+<tr>
+<td width="62%" valign="top">
+
+### Junto a tu esquemático
+
+Abre cualquier salida en una ventana mínima que siempre queda visible y casi no estorba.
+
+<img src="capturas/ventana-pequena.gif" width="320" alt="Ventana pequeña con voltaje, corriente y potencia en vivo">
+
+### Claro u oscuro
+
+Cambia el tema con un clic. Esta imagen sigue el tema de tu GitHub.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="capturas/panel-oscuro.png">
+  <img src="capturas/panel-claro.png" alt="Panel completo de VoltDeck">
+</picture>
+
+</td>
+<td valign="top">
+
+### En el celular
+
+Escanea el QR y míralo en tu misma red.
+
+<img src="capturas/celular.png" width="260" alt="VoltDeck en un celular">
+
+</td>
+</tr>
+</table>
 
 > Proyecto no oficial, sin relación con AiXun. Solo se ha probado con **una P3208 con firmware 2.20**. Las capturas usan una fuente simulada.
 
@@ -51,6 +96,8 @@ Queda en `app\VoltDeck\VoltDeck.exe`. Reparte la carpeta completa, con `LICENSE`
 `python panel\panel_p3208.py` abre el mismo panel en el navegador, solo por WiFi. No necesita librerías.
 
 ## Qué cambia en la fuente
+
+<img src="capturas/ajustes.png" width="560" alt="Ajustes de la fuente en VoltDeck">
 
 - Mientras está abierto por WiFi, activa el envío de mediciones (ajuste `0x58`) y al cerrar lo deja como estaba.
 - El sonido, el reposo, la zona horaria, el WiFi y el Bluetooth solo cambian cuando tú lo pides. El sonido y el reposo solo se pueden cambiar por WiFi.

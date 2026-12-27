@@ -1,12 +1,57 @@
+<div align="center">
+
+<img src="capturas/logo.svg" width="84" alt="">
+
 # VoltDeck
 
-Your bench power supply, on your PC and phone. It shows live voltage, current and power, without the manufacturer's software.
+**Your bench power supply, on your PC and phone**
 
-Works with: AiXun P3208.
+Live voltage, current and power, without the manufacturer's software.
 
-[Español](README.md)
+<p>
+  <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-1f7ae0">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-1f7ae0">
+  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-16a07a"></a>
+  <img alt="AiXun P3208" src="https://img.shields.io/badge/Works%20with-AiXun%20P3208-e2661a">
+</p>
 
-![VoltDeck panel](capturas/panel-oscuro.png)
+[**Download for Windows**](../../releases) · [Requirements](#requirements) · [Español](README.md)
+
+<img src="capturas/en-vivo.gif" width="900" alt="VoltDeck panel reading live, switching from light to dark theme">
+
+</div>
+
+<table>
+<tr>
+<td width="62%" valign="top">
+
+### Next to your schematic
+
+Open any output in a tiny always-on-top window that stays out of your way.
+
+<img src="capturas/ventana-pequena.gif" width="320" alt="Small window with live voltage, current and power">
+
+### Light or dark
+
+Switch themes with one click. This image follows your GitHub theme.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="capturas/panel-oscuro.png">
+  <img src="capturas/panel-claro.png" alt="Full VoltDeck panel">
+</picture>
+
+</td>
+<td valign="top">
+
+### On your phone
+
+Scan the QR code to view it on the same network.
+
+<img src="capturas/celular.png" width="260" alt="VoltDeck on a phone">
+
+</td>
+</tr>
+</table>
 
 > Unofficial project, not affiliated with AiXun. Tested only with **one P3208 running firmware 2.20**. Screenshots use a simulated supply. The app's interface is in Spanish.
 
@@ -51,6 +96,8 @@ The result is `app\VoltDeck\VoltDeck.exe`. Distribute the whole folder, includin
 `python panel\panel_p3208.py` opens the same panel in your browser, over WiFi only. It needs no libraries.
 
 ## What it changes on the supply
+
+<img src="capturas/ajustes.png" width="560" alt="Supply settings in VoltDeck">
 
 - While open over WiFi, it turns on the reading stream (setting `0x58`) and restores it when closed.
 - Sound, sleep time, time zone, WiFi and Bluetooth change only when you ask. Sound and sleep time can only be changed over WiFi.
