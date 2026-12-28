@@ -3,6 +3,7 @@
 ## Novedades de la 1.0.2
 - 🔧 Encuentra la fuente aunque la enciendas después de abrir VoltDeck.
 - 🕒 El icono está siempre junto al reloj. Minimizar va a la barra de tareas y la X pregunta si cerrar o dejarlo ahí.
+- 〰️ Sin ruido en reposo: con la salida apagada marca 0. Al pasar corriente se ve cada medición tal como llega.
 - Busca más seguido y anota en `panel.log` lo que pasa con la conexión, sin direcciones.
 
 ## Qué trae VoltDeck

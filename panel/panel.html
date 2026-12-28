@@ -598,6 +598,15 @@ const ESTADOS={conectada:['bien','Conectada'],conectando:['aviso','Conectando co
   cortada:['mal','Conexión perdida, reintentando'],sin_conexion:['mal','No encuentro la fuente, reintentando'],panel:['mal','VoltDeck está cerrado']};
 function estado(e,detalle,desde){const[c,t]=ESTADOS[e]||ESTADOS.conectando;$('#estado i').className=c;vivo=e==='conectada';
   poner($('#estado span'),tr(t)+(desde?L(' desde las ',' since ')+desde:''));$('#estado').title=trMsg(detalle)||'';$('main').classList.toggle('viejo',!vivo)}
+// --- ruido en reposo. Solo cambia lo que se dibuja: el programa guarda y suma las mediciones tal como llegan.
+// La fuente mide de 9 en 9 mA. Un paso suelto y breve, sin otra corriente cerca, es ruido; si dura 1 s, se repite
+// antes de 5 s o es mayor, es consumo real y se muestra desde su inicio. Apagada queda un voltaje de unos 0.1 V.
+const PASO_A=.0095,RESTO_V=.15,reposo=[0,1,2,3].map(()=>({real:-1/0,duda:[],antes:0}));
+function limpiar(m){const t=m[0];reposo.forEach((r,c)=>{const a=1+2*c,v=m[a],i=m[a+1],d=r.duda;
+  const mostrar=()=>{for(const[x,p,q]of d){x[a]=p;x[a+1]=q}d.length=0;r.real=t};
+  if(i>0){if(i>PASO_A||t-r.real<5||d.length&&(!r.antes||t-d[0][0][0]>=1))mostrar();else{d.push([m,v,i]);m[a+1]=0}}
+  else if(d.length&&t-d[d.length-1][0][0]>5)d.length=0;
+  if(!m[a+1]&&Math.abs(v)<RESTO_V)m[a]=0;r.antes=i>0});return m}
 let ultimas=null;   // promedio de lo que llego en el ultimo envio, para los numeros
 function valores(){const u=ultimas;
   for(const t of document.querySelectorAll('.t')){const usa=vivo&&u&&u[2+2*t.canal]>.004;t.classList.toggle('activo',!!usa);poner(t.uso,MINI?$('#estado span').textContent.split(',')[0]:usa?'Entregando':'Sin consumo');if(!u)continue;
@@ -611,9 +620,9 @@ function cortes(l){const k=l.length&&JSON.stringify(l[0])+l.length;if(!k||k===vi
 new EventSource('/datos').onmessage=e=>{const m=JSON.parse(e.data);llego=Date.now();
   if(DE_PC&&m.idioma!==DE_PC){location.reload();return}   // se cambio el idioma en Ajustes
   if(CHICA&&m.oscuro!==(T===OSCURO))tema(m.oscuro);
-  if(m.nombres){crear(m.nombres);hist=[]}
+  if(m.nombres){crear(m.nombres);hist=[];for(const r of reposo){r.real=-1/0;r.duda=[]}}
   const n=m.mediciones;horaFuente=m.hora;limpios=m.limpios;
-  if(n.length){for(const x of n)hist.push(x);const a=buscar(hist,m.hora-VENTANA-3);if(a>500)hist.splice(0,a);
+  if(n.length){for(const x of n)hist.push(limpiar(x));const a=buscar(hist,m.hora-VENTANA-3);if(a>500)hist.splice(0,a);
     const f=n.slice(-20);ultimas=f[0].map((_,k)=>f.reduce((s,x)=>s+x[k],0)/f.length)}
   // Conectada pero sin datos recientes: avisar en vez de dejar un numero viejo como actual.
   const viejo=hist.length&&m.hora-hist[hist.length-1][0]>1.5;
