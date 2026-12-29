@@ -45,15 +45,17 @@ RITMO = 96               # mediciones por segundo que manda la fuente
 HISTORIA = RITMO * 125   # mediciones guardadas (algo mas de 2 minutos)
 SIN_DATOS = 5            # segundos sin mediciones para darlo por cortado
 GRACIA = 10              # segundos de espera al cerrarse la ultima pagina
-ESPERAS = (1, 2)   # segundos entre intentos; asi la encuentra pronto al encenderla
+ESPERAS = (1, 2)         # segundos entre intentos; asi la encuentra pronto al encenderla
 AL_CERRAR = ("preguntar", "reloj", "cerrar")
-REACTIVAR = 2            # segundos sin la primera medicion para volver a pedirlas
 ESTADO = 0xAAC4          # mensaje JSON con lo que muestra la pantalla de la fuente
 AVISOS = 0xAAC3          # mensaje JSON con idioma y sonido
-CADA_AVISO = 5           # segundos entre consultas
 IDIOMAS = ("Chino", "Inglés", "Portugués", "Español", "Ruso")   # orden del menu de la fuente
 IDIOMAS_APP = ("auto", "es", "en")   # auto: el de Windows; si no es espanol, ingles
-CADA_ESTADO = 1.5        # segundos entre consultas; el protocolo se ve 2 s de cada 7
+# Consultar el estado mientras mide hace que la fuente deje de mandar mediciones, a veces casi un
+# minuto (comprobado con la 2.20). Por eso se lee al conectar, antes de medir, y despues solo a pedido.
+LECTURA = 7.5            # segundos que dura una lectura; el protocolo se ve 2 s de cada 7
+VIGENCIA = 60            # segundos que se muestra lo leido: despues ya pudo cambiar
+CALLADA = 2              # segundos sin mediciones para volver a pedirlas sin cortar
 # Pantallas de la fuente segun su firmware. El protocolo solo se actualiza en las de USB.
 PANTALLAS = {**dict.fromkeys(("1", "2", "3", "9", "10"), "dc"),
              **dict.fromkeys(("4", "5", "6", "11"), "bateria"),
@@ -146,6 +148,8 @@ class Fuente(threading.Thread):
         self.equipo = {}              # modelo e identificador, para la ventana de ajustes
         self.ordenes = queue.Queue()  # (ajuste, valor, aviso de que la fuente lo recibio)
         self.enviados = {}            # ultimo valor enviado de cada ajuste
+        self.lectura = None           # (inicio, fin) de la lectura del estado en curso
+        self.leer = threading.Event() # pidieron leer el estado desde el panel
 
     # --- idioma -------------------------------------------------------------
     def leer_idioma(self):
@@ -374,14 +378,47 @@ class Fuente(threading.Thread):
         ahora, e, mah = time.monotonic(), [None] * 4, [None] * 4
         if self.estado == "conectada":
             for canal, (nombre, visto) in list(self.protocolos.items()):
-                if ahora - visto < 9:
+                if ahora - visto < VIGENCIA:
                     e[canal] = nombre.replace(" HIGH VOLTAGE", " HV")
             for canal, (carga, visto) in list(self.cargas.items()):
-                if ahora - visto < 9:
+                if ahora - visto < VIGENCIA:
                     mah[canal] = carga
-            if ahora - self.visto_modo < 5:
+            if ahora - self.visto_modo < VIGENCIA:
                 e[3] = self.modo
-        return {"etiquetas": e, "cargas": mah}
+        return {"etiquetas": e, "cargas": mah, "leyendo": self.lectura is not None or self.leer.is_set()}
+
+    def pedir_lectura(self):
+        """Lee CC/CV, protocolo y mAh una vez. Puede pausar las mediciones unos segundos."""
+        if self.estado == "conectada" and not self.lectura:
+            self.leer.set()
+
+    def leyendo(self, enviar):
+        """Avanza la lectura pedida: la empieza y la termina en cuanto lo tiene todo. True si sigue."""
+        ahora = time.monotonic()
+        if self.leer.is_set() and not self.lectura:
+            self.lectura = ahora, ahora + LECTURA
+            self.leer.clear()
+            enviar(pedir_estado(True))
+        if self.lectura:
+            inicio, fin = self.lectura
+            nuevos = [{c for c, (_, visto) in d.items() if visto >= inicio} for d in (self.protocolos, self.cargas)]
+            if ahora > fin or self.visto_modo >= inicio and (self.pantalla != "usb" or nuevos[0] & nuevos[1]):
+                self.lectura = None
+                enviar(pedir_estado(False))
+        return self.lectura is not None
+
+    def leer_al_conectar(self, s):
+        """Estado, idioma y sonido, una vez y antes de activar las mediciones."""
+        for tipo, respuesta, guardar in ((0x00C2, ESTADO, self.leer_estado), (0x00C3, AVISOS, self.leer_avisos)):
+            s.sendall(pedir_estado(True, tipo))
+            limite, visto = time.monotonic() + 1, False
+            while not visto and time.monotonic() < limite:
+                for t, datos in self.recibir(s, 0.2):
+                    if t == respuesta:
+                        visto = True
+                        guardar(datos)
+            if tipo == 0x00C2:
+                s.sendall(pedir_estado(False))
 
     def ajustar(self, nombre, valor):
         """Envia un ajuste de AJUSTES. True si la fuente contesto que lo recibio."""
@@ -484,13 +521,15 @@ class Fuente(threading.Thread):
 
     def medir_usb(self, u):
         antes, llegaron = self.total, False
-        self.ultimo_dato = envio = consulta = avisos = time.monotonic()
+        self.ultimo_dato = envio = time.monotonic()
+        self.lectura, avisos, quedo = None, True, False
+        self.leer.set()               # una lectura al conectar
         while self.activa() and not self.usb.CEDER.is_set():
             if not self.ordenes.empty():
                 self.ajustar_usb(u)
                 self.ultimo_dato = time.monotonic()
             texto, mensajes = u.recibir()
-            ahora, peticion = time.monotonic(), None
+            ahora = time.monotonic()
             nuevas = []
             for t, canales in p.muestras(texto):
                 self.encendida = t
@@ -501,17 +540,20 @@ class Fuente(threading.Thread):
             for tipo, datos in mensajes:
                 if tipo == ESTADO:
                     self.leer_estado(datos)
-                    peticion = pedir_estado(False)
+                    quedo = not self.lectura
                 elif tipo == AVISOS:
                     self.leer_avisos(datos)
             if ahora - envio > 0.2:            # las ordenes seguidas se juntarian
-                if not peticion and ahora - consulta > CADA_ESTADO:
-                    consulta, peticion = ahora, pedir_estado(True)
-                elif not peticion and ahora - avisos > CADA_AVISO:
-                    avisos, peticion = ahora, pedir_estado(True, 0x00C3)
-            if peticion:
-                envio = ahora
-                u.preguntar(peticion)
+                pendientes = []
+                if self.leyendo(pendientes.append):
+                    self.ultimo_dato = max(self.ultimo_dato, ahora - CALLADA)
+                elif not pendientes and avisos:
+                    pendientes, avisos = [pedir_estado(True, 0x00C3)], False
+                elif not pendientes and quedo and ahora - envio > 1:
+                    pendientes, quedo = [pedir_estado(False)], False
+                if pendientes:
+                    envio = ahora
+                    u.preguntar(pendientes[0])
             if not llegaron and self.total > antes:
                 llegaron = self.hubo_conexion = True
                 self.cerrar_corte(True)
@@ -536,25 +578,24 @@ class Fuente(threading.Thread):
             config = self.pedir(s, p.LEER_CONFIG, CONFIG)
             self.leer_zona(config)
             ajuste = config.get(p.CLAVE_TELEMETRIA)
+            self.lectura = None
+            self.leer.clear()
             if ajuste != b"2":
+                if not self.hubo_conexion:
+                    self.leer_al_conectar(s)
                 # Se anota antes de cambiarlo, por si el programa muere a mitad.
                 self.f_previo.write_text("1", encoding="ascii")
                 s.sendall(p.trama_mediciones(True))
             self.ultimo_dato = time.monotonic()
             llegaron, antes, activado = False, self.total, time.monotonic()
-            consulta, sin_respuesta, orden, avisos = 0.0, 0, None, 0.0
+            orden, apagado = None, 0.0
             while self.activa():
-                # Se pide de a un estado: si lo envia sin parar, manda menos mediciones.
-                if time.monotonic() - consulta > CADA_ESTADO and sin_respuesta < 5:
-                    consulta, sin_respuesta = time.monotonic(), sin_respuesta + 1
-                    s.sendall(pedir_estado(True))
+                if llegaron and self.leyendo(s.sendall):
+                    self.ultimo_dato = max(self.ultimo_dato, time.monotonic() - CALLADA)   # la pausa es esperada
                 if orden and time.monotonic() - orden[3] > 3:
                     orden = None
                 if llegaron and not orden:
                     orden = self.enviar_ajuste(s)
-                if llegaron and not orden and time.monotonic() - avisos > CADA_AVISO:
-                    avisos = time.monotonic()
-                    s.sendall(pedir_estado(True, 0x00C3))
                 for tipo, datos in self.recibir(s, 0.5):
                     if tipo == 0xFF12 and orden:
                         self.enviados[orden[0]] = orden[1]
@@ -567,12 +608,13 @@ class Fuente(threading.Thread):
                     if tipo == AVISOS and not orden:
                         self.leer_avisos(datos)
                     if tipo == ESTADO:
-                        s.sendall(pedir_estado(False))
-                        sin_respuesta = 0
                         self.leer_estado(datos)
+                        if not self.lectura and time.monotonic() - apagado > 1:    # quedo encendido
+                            apagado = time.monotonic()
+                            s.sendall(pedir_estado(False))
                 # Recien encendida, la fuente puede decir que ya las envia sin hacerlo, o perder
-                # la orden porque aun arranca. Apagar y encender el envio la despierta.
-                if not llegaron and self.total == antes and time.monotonic() - activado > REACTIVAR:
+                # la orden porque aun arranca. Tambien se calla a mitad. Apagar y encender el envio la despierta.
+                if not self.lectura and min(time.monotonic() - x for x in (activado, self.ultimo_dato)) > CALLADA:
                     if ajuste == b"2":
                         self.f_previo.write_text("1", encoding="ascii")
                     self.nota("sin mediciones: se vuelve a activar el envio")
@@ -793,6 +835,10 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.end_headers()
         elif self.path in ("/limpiar/1", "/limpiar/2", "/limpiar/3", "/limpiar/4"):
             self.fuente.limpiar(int(self.path[-1]) - 1)
+            self.send_response(204)
+            self.end_headers()
+        elif self.path == "/leer":
+            self.fuente.pedir_lectura()
             self.send_response(204)
             self.end_headers()
         elif self.path in ("/tema/oscuro", "/tema/claro"):

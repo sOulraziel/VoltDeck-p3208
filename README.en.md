@@ -79,7 +79,7 @@ Scan the QR code to view it on the same network.
 ## What it does
 
 - Shows all four outputs live (about 96 readings per second), with a chart, zoom, maximum, minimum, mAh and mWh.
-- Shows CC or CV and the charging protocol when the supply reports them.
+- Shows CC or CV and the charging protocol on connect and with a button, so readings are not interrupted.
 - Opens each output in a small always-on-top window, handy next to a schematic.
 - Works over WiFi or USB. If the supply's address changes, it finds it again on the network.
 - Opens on your phone by scanning a QR code.

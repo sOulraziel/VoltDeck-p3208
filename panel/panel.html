@@ -31,7 +31,8 @@ main{flex:1;min-height:0;display:grid;gap:14px;grid-template:repeat(3,minmax(0,1
 .viejo .t{opacity:.5}
 .cab{display:flex;align-items:center;gap:9px;flex:none}
 .uso{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--tinta2);border-radius:99px;padding:3px 10px;background:var(--suave)}
-.modo,.carga{cursor:help}.carga{font:600 13px var(--num);color:var(--rosa);white-space:nowrap}.grande .carga{font-size:16px}.mini .carga{font-size:10.5px}.t:not(.grande) .carga:not([hidden])+.uso{display:none}.t:not(.grande) .carga:not([hidden])~.limpiar{margin-left:auto}.carga:not([hidden])~#mini{margin-left:auto}
+.leer{display:none;font-size:12px;white-space:nowrap;color:var(--tinta2);border-radius:99px;padding:3px 10px;box-shadow:inset 0 0 0 1px var(--borde)}.grande .leer:not([hidden]){display:block}.mini .leer{display:none!important}.leer:disabled{opacity:.5}
+.modo,.carga{cursor:help}.carga{font:600 13px var(--num);color:var(--rosa);white-space:nowrap}.grande .carga{font-size:16px}.mini .carga{font-size:10.5px}.t:not(.grande) .carga:not([hidden])~.uso{display:none}.t:not(.grande) .carga:not([hidden])~.limpiar{margin-left:auto}.carga:not([hidden])~#mini{margin-left:auto}
 .modo{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--azul2);border-radius:6px;padding:2px 7px;box-shadow:inset 0 0 0 1.5px;flex:0 1 auto}.grande .modo{font-size:14px;padding:3px 9px}.mini .modo{font-size:10.5px;padding:1px 4px}
 .activo .uso{color:var(--tinta);background:var(--azul);font-weight:600}
 .abrir{width:26px;height:26px;border-radius:8px;color:var(--tinta2);font-size:15px;line-height:1}.t:hover .abrir{background:var(--suave);color:var(--tinta)}.abrir{display:none}.app .abrir{display:block}
@@ -62,7 +63,7 @@ footer{display:flex;gap:4px 20px;align-items:center;justify-content:space-betwee
 @media(max-width:600px){body{padding:12px;gap:10px}header{flex-wrap:wrap}
 main{grid-template:minmax(0,1fr) repeat(3,auto)/minmax(0,1fr)}.t.t{grid-column:1;grid-row:auto}#cortes{grid-column:1;grid-row:1/5}
 .t:not(.grande){padding:11px 14px;flex-direction:row;align-items:center}.t:not(.grande) .cab{flex:1}.t:not(.grande) .vals{gap:0 10px;margin:0;flex-wrap:nowrap}.t:not(.grande) .vals b{font-size:21px}.t:not(.grande) .vals span{font-size:15px}.t:not(.grande) :is(.graf,.uso,.abrir,.limpiar,.carga){display:none}.chips{gap:6px}.chips button{padding:4px 10px;font-size:12px}.grande{padding:14px 16px}.tot{grid-template-columns:repeat(3,1fr);gap:6px}.tot>div{padding:4px 8px}.tot h3{margin:0}.tot p{gap:4px}.tot b{font-size:13px}.largo{display:none}.corto{display:inline}.tot>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.tot button{width:auto;margin:0 0 0 auto}.grande .vals b{font-size:clamp(44px,min(15vw,11vh),76px)}.grande .vals{gap:0 18px}
-footer{flex-wrap:wrap;font-size:12px}.grande h2{white-space:nowrap}.grande .carga:not([hidden])+.uso{display:none}}
+footer{flex-wrap:wrap;font-size:12px}.grande h2{white-space:nowrap}.grande .carga:not([hidden])~.uso{display:none}}
 /* Ventana pequena de un canal, para ponerla junto a otro programa */
 .mini body{display:block;padding:0}.mini :is(header,footer,.flujo,.abrir,.chips,.tot),.mini.app #marco{display:none!important}
 .mini main{display:block;height:100%}.mini .t{height:100%;align-items:stretch;gap:0;border-radius:0;padding:7px 12px 8px;cursor:move;animation:none;box-shadow:inset 0 0 0 1px var(--borde)}
@@ -164,7 +165,8 @@ const EN_US={
 "Carga":"Charge",
 "Energía":"Energy",
 "Reiniciar":"Reset",
-"Sin consumo":"No load",
+"Sin consumo":"No load","Leer CC/CV":"Read CC/CV","Leer protocolo":"Read protocol","Leyendo…":"Reading…",
+"Se lee al conectar y con este botón. Puede pausar las mediciones unos segundos.":"Read on connect and with this button. It may pause the readings for a few seconds.",
 "Entregando":"Delivering",
 "Todos":"All",
 "V y A":"V and A",
@@ -343,12 +345,12 @@ function tema(oscuro){T=oscuro?OSCURO:CLARO;document.documentElement.classList.t
 const avisarTema=()=>{if(api&&!CHICA)fetch('/tema/'+(T===OSCURO?'oscuro':'claro'),{method:'POST'})};
 tema(!CHICA&&localStorage.tema==='oscuro');
 $('#tema').onclick=()=>{tema(T===CLARO);localStorage.tema=T===OSCURO?'oscuro':'claro';avisarTema()};
-// La salida grande sigue la pantalla abierta en la fuente; si se elige otra aqui, manda esa
-// hasta que la fuente cambie de pantalla. En un menu o un aviso no cambia nada.
-let pantalla=null,elegida=false,usb=0;
-function seguir(p){if(MINI||!p)return;if(p!==pantalla){pantalla=p;elegida=false}
-  if(p==='usb'){const usan=[0,1].filter(c=>ultimas?.[2+2*c]>.004);if(usan.length===1)usb=usan[0]}
-  const c={dc:3,bateria:2,usb}[p];if(!elegida&&c!==grande){grande=c;ver()}}
+// La salida grande es la que empieza a consumir, si la que esta en grande no consume. Al leer el
+// estado de la fuente, tambien la de su pantalla. En un menu o un aviso no cambia nada.
+let pantalla=null,usaban=[];
+function seguir(p){if(MINI)return;const usan=[0,1,2,3].filter(c=>vivo&&ultimas?.[2+2*c]>.004),nueva=usan.find(c=>!usaban.includes(c));let c=grande;
+  if(p&&p!==pantalla){pantalla=p;c={dc:3,bateria:2,usb:usan.find(x=>x<2)??0}[p]}
+  if(!usan.includes(c))c=nueva??(usaban.includes(c)?usan[0]:c)??c;usaban=usan;if(c!==grande){grande=c;ver()}}
 let grande=3;const solo=[null,null,null,null];  // canal en grande y dato aislado de cada canal
 let limpios=[0,0,0,0];  // hora desde la que se dibuja cada canal
 let hist=[],gr=[],llego=0,vivo=false,horaFuente=0;  // hist: [hora, V1, I1, ... V4, I4]
@@ -375,7 +377,7 @@ const PD='USB Power Delivery, el estándar de carga de USB-C',PROTOCOLOS={CV:'CV
   'QC2.0':'Quick Charge 2.0, de Qualcomm: voltajes fijos, como 5, 9 o 12 V','QC3.0':'Quick Charge 3.0, de Qualcomm: ajusta el voltaje en pasos de 0.2 V','QC3+':'Quick Charge 3+, de Qualcomm: ajusta el voltaje en pasos de 0.02 V',
   'PE1.0':'Pump Express 1.0, de MediaTek','PE1.1':'Pump Express 1.1, de MediaTek','PE2.0':'Pump Express 2.0, de MediaTek',AFC:'Adaptive Fast Charging, de Samsung',FCP:'Carga rápida FCP, de Huawei y Honor',SCP:'Carga rápida SCP, de Huawei y Honor, con más corriente que FCP',
   'VOOC1.0':'VOOC 1.0, de OPPO: poco voltaje y mucha corriente','VOOC4.0':'VOOC 4.0, de OPPO: poco voltaje y mucha corriente','SupperVooc2.0':'SuperVOOC 2.0, de OPPO',SFCP:'Carga rápida de Spreadtrum (Unisoc)',TFCP:'Carga rápida de Infinix, TECNO e itel',UFCS:'UFCS: carga rápida común de Huawei, OPPO, vivo y Xiaomi'};
-function etiquetar(m){for(const t of document.querySelectorAll('.t')){const e=m.etiquetas[t.canal],q=m.cargas[t.canal];t.modo.hidden=!e;t.carga.hidden=!q;if(q)poner(t.carga,q);
+function etiquetar(m){for(const t of document.querySelectorAll('.t')){t.leer.disabled=!vivo||m.leyendo;poner(t.leer,m.leyendo?'Leyendo…':t.canal===3?'Leer CC/CV':'Leer protocolo');const e=m.etiquetas[t.canal],q=m.cargas[t.canal];t.modo.hidden=!e;t.carga.hidden=!q;if(q)poner(t.carga,q);
   if(e&&t.modo.textContent!==e){t.modo.textContent=e;t.modo.title=tr(PROTOCOLOS[e]||'Protocolo de carga que informa la fuente')}}}
 function crear(nombres){nombres=nombres.map(tr);
   document.querySelectorAll('.t').forEach(t=>t.remove());gr=[];
@@ -388,7 +390,7 @@ function crear(nombres){nombres=nombres.map(tr);
       quitar.textContent=tr(sinW?'Mostrar W':'Quitar W');[...vals.children].forEach((n,k)=>n.classList.toggle('apagado',solo[c]!=null&&solo[c]!==k))};
     G.marcar=marcar;
     const ab=el('button','abrir','⤢');ab.title=ab.ariaLabel=L('Abrir '+nombres[c]+' en una ventana pequeña','Open '+nombres[c]+' in a small window');ab.onclick=e=>{e.stopPropagation();api.abrir(c,sinW)};
-    t.uso=el('span','uso','Sin consumo');t.modo=el('span','modo');t.carga=el('span','carga');t.modo.hidden=t.carga.hidden=true;t.carga.title=tr('Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel');cab.append(el('h2','',nombres[c]),t.modo,t.carga,t.uso,ab);
+    t.uso=el('span','uso','Sin consumo');t.modo=el('span','modo');t.carga=el('span','carga');t.modo.hidden=t.carga.hidden=true;t.leer=el('button','leer',c===3?'Leer CC/CV':'Leer protocolo');t.leer.hidden=c===2;t.leer.title=tr('Se lee al conectar y con este botón. Puede pausar las mediciones unos segundos.');t.leer.onclick=e=>{e.stopPropagation();fetch('/leer',{method:'POST'})};t.carga.title=tr('Carga que cuenta la propia fuente. Es aparte de la del resumen, que cuenta el panel');cab.append(el('h2','',nombres[c]),t.modo,t.carga,t.leer,t.uso,ab);
     G.etiquetas=DATOS.map(([n,u,,,col],k)=>{const b=el('button');b.style.setProperty('--d',`var(--${col})`);b.append(tr(n));b.onclick=()=>G.elegir(k);chips.append(b);return b});
     const todos=el('button','','Todos');todos.onclick=()=>{solo[c]=null;marcar()};const quitar=el('button');quitar.onclick=()=>{sinW=!sinW;if(!MINI)localStorage.sinW=sinW?1:0;gr.forEach(g=>{if(sinW&&solo[g.c]===2)solo[g.c]=null;g.marcar()})};
     G.volver=el('button','zoom');G.volver.onclick=()=>verTodo(c);G.volver.hidden=true;
@@ -410,7 +412,7 @@ function crear(nombres){nombres=nombres.map(tr);
     cv.ondblclick=()=>verTodo(c);
     let ix,iy;t.onpointerdown=e=>{ix=e.screenX;iy=e.screenY;if(e.target===cv&&!MINI)cv.setPointerCapture(e.pointerId)};
     t.onclick=e=>{if(Math.hypot(e.screenX-ix,e.screenY-iy)>4)return;   // fue un arrastre de la ventana
-      if(!MINI&&c!==grande){grande=c;elegida=true;ver();return}
+      if(!MINI&&c!==grande){grande=c;ver();return}
       const k=[...vals.children].findIndex(n=>n.contains(e.target));
       if(k>=0)G.elegir(k);else if(e.target===cv){if(solo[c]!=null)G.elegir(solo[c]);else{const q=cerca(G);if(q!=null)G.elegir(q)}}};
     for(const e of['pointermove','pointerout','wheel','click','dblclick','keydown'])t.addEventListener(e,()=>{G.toque=true});

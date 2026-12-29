@@ -79,7 +79,7 @@ Escanea el QR y míralo en tu misma red.
 ## Qué hace
 
 - Muestra las cuatro salidas en vivo (unas 96 mediciones por segundo), con gráfica, zoom, máximos, mínimos, mAh y mWh.
-- Indica CC o CV y el protocolo de carga cuando la fuente los informa.
+- Indica CC o CV y el protocolo de carga al conectar y con un botón, para no interrumpir las mediciones.
 - Abre cada salida en una ventana pequeña, siempre visible, para ponerla junto a un esquemático.
 - Funciona por WiFi o por USB. Si la fuente cambia de dirección, la busca sola en la red.
 - Se abre en el celular escaneando un QR.
